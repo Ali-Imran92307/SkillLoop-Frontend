@@ -1,0 +1,103 @@
+import { NextRequest, NextResponse } from "next/server";
+const cookie = "skillloop_session";
+const respond = (value: unknown, status = 200) =>
+  NextResponse.json(value, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+const fail = (message: string, status: number) => respond({ message }, status);
+type Context = { params: Promise<{ route: string[] }> };
+async function handle(req: NextRequest, ctx: Context) {
+  const route = (await ctx.params).route.join("/");
+  const read = req.method === "GET";
+  const origin = req.headers.get("origin");
+  if (
+    !read &&
+    (!origin ||
+      !URL.canParse(origin) ||
+      new URL(origin).host !== req.headers.get("host"))
+  )
+    return fail("Invalid origin", 403);
+  const token = req.cookies.get(cookie)?.value;
+  if (read && route === "session" && !token) return respond(null);
+  if (!read && route === "logout") {
+    const res = respond(null);
+    res.cookies.delete(cookie);
+    return res;
+  }
+  const login = !read && route === "login";
+  if (!login && !token) return fail("Sign in again to continue.", 401);
+  const base = (
+    process.env.SKILLLOOP_API_URL || "http://127.0.0.1:3000/api"
+  ).replace(/\/$/, "");
+  const allowed = read
+    ? /^(matches|session|(trust|users|listings)\/[\da-f-]{36})$/i.test(route)
+    : login || route === "trades";
+  if (!allowed) return fail("Unknown route", 404);
+  try {
+    let target = login ? "auth/login" : route;
+    if (route === "session") {
+      // Only the backend validates the token. Use the subject solely to locate the profile.
+      const sub = JSON.parse(
+        Buffer.from(token!.split(".")[1], "base64url").toString(),
+      ).sub;
+      if (typeof sub !== "string" || !/^[-a-f0-9]{36}$/i.test(sub))
+        return fail("Session expired.", 401);
+      target = "trust/" + sub;
+    }
+    const upstream = await fetch(base + "/" + target, {
+      method: req.method,
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+      headers: {
+        "content-type": "application/json",
+        ...(!login ? { Authorization: "Bearer " + token } : {}),
+      },
+      body: read ? undefined : await req.text(),
+    });
+    if (!upstream.ok) {
+      const status = upstream.status;
+      const res = fail(
+        status === 401
+          ? login
+            ? "Check your email and password."
+            : "Session expired. Please sign in again."
+          : status === 409
+            ? "This trade is already open or the listings have changed."
+            : status === 404
+              ? "This member or listing is no longer available."
+              : status === 400
+                ? "Check the supplied details."
+                : "Could not load SkillLoop. Please try again.",
+        status,
+      );
+      if (status === 401 && !login) res.cookies.delete(cookie);
+      return res;
+    }
+    const data = await upstream.json();
+    if (login) {
+      const res = respond({ success: true });
+      res.cookies.set(cookie, data.accessToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure:
+          req.nextUrl.protocol === "https:" ||
+          req.headers.get("x-forwarded-proto") === "https",
+        maxAge: data.expiresIn,
+        path: "/",
+      });
+      return res;
+    }
+    return respond(
+      route === "session" ? { id: target.slice(6), trust: data } : data,
+      upstream.status,
+    );
+  } catch {
+    return fail(
+      "Unable to reach the SkillLoop API. Check the connection and try again.",
+      503,
+    );
+  }
+}
+export { handle as GET, handle as POST };
