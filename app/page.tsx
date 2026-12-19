@@ -24,10 +24,13 @@ import {
 } from "../lib/model";
 import { load } from "../lib/data";
 import { Network, Stats } from "../components/Trust";
+import Listings from "../components/Listings";
+import { useExpiry } from "../components/Auth";
 import { Dialog } from "../components/Dialog";
 import { Illustration } from "../components/Art";
 
 export default function Page() {
+  const [expired, setExpired] = useState(false);
   const [destination, navigate] = useState(0);
   const [data, setData] = useState<Data>(),
     [error, setError] = useState(""),
@@ -37,6 +40,7 @@ export default function Page() {
     setError("");
     setVersion((v) => v + 1);
   }
+  useExpiry(data?.expiresAt);
   useEffect(() => {
     const c = new AbortController();
     load(c.signal)
@@ -46,10 +50,15 @@ export default function Page() {
       .catch((e) => {
         if (!c.signal.aborted) setError(e.message);
       });
-    window.addEventListener("session-expired", reload);
+    const expire = () => {
+      c.abort();
+      setExpired(true);
+      reload();
+    };
+    window.addEventListener("session-expired", expire);
     return () => {
       c.abort();
-      window.removeEventListener("session-expired", reload);
+      window.removeEventListener("session-expired", expire);
     };
   }, [version]);
   async function logout() {
@@ -63,10 +72,14 @@ export default function Page() {
   }
   return data ? (
     <Workspace
+      expired={expired && data.demo}
       initial={destination}
       navigate={navigate}
       data={data}
-      reload={reload}
+      reload={() => {
+        setExpired(false);
+        reload();
+      }}
       logout={logout}
     />
   ) : (
@@ -87,15 +100,16 @@ export default function Page() {
     </main>
   );
 }
-import Listings from "../components/Listings";
 const tabs = ["Dashboard", "Matches", "Trust network", "Listings"];
 function Workspace({
+  expired,
   initial,
   navigate,
   data,
   reload,
   logout,
 }: {
+  expired: boolean;
   initial: number;
   navigate: (index: number) => void;
   data: Data;
@@ -107,7 +121,9 @@ function Workspace({
   const [tab, setTab] = useState(initial),
     [member, setMember] = useState(me.id),
     [menu, setMenu] = useState(false);
-  const [modal, setModal] = useState<Match | "login" | null>(null),
+  const [modal, setModal] = useState<Match | "login" | null>(
+      expired ? "login" : null,
+    ),
     [notice, setNotice] = useState("");
   const [query, search] = useState(""),
     [filter, select] = useState("All"),
@@ -169,7 +185,18 @@ function Workspace({
               >
                 {demo ? "Sign in" : "Sign out"}
               </button>
-              <span className="avatar">{initials(me.displayName)}</span>
+              {demo ? (
+                <span className="avatar">{initials(me.displayName)}</span>
+              ) : (
+                <a
+                  aria-label="Account settings"
+                  title="Account settings"
+                  className="avatar text-decoration-none"
+                  href="/account"
+                >
+                  {initials(me.displayName)}
+                </a>
+              )}
             </div>
           </div>
         </nav>
@@ -276,6 +303,14 @@ function Workspace({
                             <ShieldCheck size={16} /> {m.trust}
                           </span>
                         </button>
+                        {!demo && (
+                          <a
+                            className="link-primary mb-2"
+                            href={"/members/" + m.partner}
+                          >
+                            View profile
+                          </a>
+                        )}
                         <small className="mb-3">
                           <MapPin size={15} />{" "}
                           {m.distanceKm !== null ? "Approx. " : ""}
@@ -304,6 +339,7 @@ function Workspace({
       </main>
       {modal && (
         <Dialog
+          expired={expired}
           match={modal === "login" ? undefined : modal}
           demo={demo}
           close={() => setModal(null)}

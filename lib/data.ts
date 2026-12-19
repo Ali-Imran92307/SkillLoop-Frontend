@@ -90,11 +90,11 @@ export async function profiles(ids: string[], signal: AbortSignal) {
   return result;
 }
 export async function load(signal: AbortSignal): Promise<Data> {
-  const session = await api<{ id: string; trust: Trust } | null>(
-    "session",
-    undefined,
-    signal,
-  );
+  const session = await api<{
+    id: string;
+    trust: Trust;
+    expiresAt: number;
+  } | null>("session", undefined, signal);
   if (!session) return demo;
   const matches = await api<Match[]>("matches", undefined, signal);
   const names = await profiles(
@@ -107,5 +107,6 @@ export async function load(signal: AbortSignal): Promise<Data> {
     matches,
     names,
     demo: false,
+    expiresAt: session.expiresAt,
   };
 }

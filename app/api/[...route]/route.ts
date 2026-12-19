@@ -26,33 +26,51 @@ async function handle(req: NextRequest, ctx: Context) {
     return res;
   }
   const login = req.method === "POST" && route === "login";
+  const register = req.method === "POST" && route === "register";
+  const profile = read && /^users\/[a-f0-9-]{36}$/i.test(route);
   const browse = read && (route === "listings" || route === "listings/pins");
   const item = /^listings\/[a-f0-9-]{36}$/i.test(route);
-  if (!login && !token && !browse && !(read && item))
+  if (!login && !register && !profile && !token && !browse && !(read && item))
     return fail("Sign in again to continue.", 401);
   const base = (
     process.env.SKILLLOOP_API_URL || "http://127.0.0.1:3000/api"
   ).replace(/\/$/, "");
   const allowed =
     req.method === "PATCH" || req.method === "DELETE"
-      ? item
+      ? item || route === "users/me"
       : read
         ? browse ||
           route === "listings/mine" ||
           /^(matches|session|(trust|users|listings)\/[\da-f-]{36})$/i.test(
             route,
           )
-        : login || ["trades", "listings", "listings/lookup"].includes(route);
+        : login ||
+          register ||
+          ["trades", "listings", "listings/lookup"].includes(route);
   if (!allowed) return fail("Unknown route", 404);
   try {
-    let target = login ? "auth/login" : route;
+    let target = login || register ? "auth/" + route : route;
+    let expiresAt: number | undefined;
     if (route === "session") {
       // Only the backend validates the token. Use the subject solely to locate the profile.
-      const sub = JSON.parse(
-        Buffer.from(token!.split(".")[1], "base64url").toString(),
-      ).sub;
-      if (typeof sub !== "string" || !/^[-a-f0-9]{36}$/i.test(sub))
-        return fail("Session expired.", 401);
+      let sub: unknown;
+      try {
+        const claims = JSON.parse(
+          Buffer.from(token!.split(".")[1], "base64url").toString(),
+        );
+        sub = claims.sub;
+        expiresAt = Number(claims.exp) * 1000;
+      } catch {}
+      if (
+        typeof sub !== "string" ||
+        !/^[-a-f0-9]{36}$/i.test(sub) ||
+        !expiresAt ||
+        expiresAt <= Date.now()
+      ) {
+        const res = fail("Session expired. Please sign in again.", 401);
+        res.cookies.delete(cookie);
+        return res;
+      }
       target = "trust/" + sub;
     }
     const upstream = await fetch(
@@ -64,7 +82,9 @@ async function handle(req: NextRequest, ctx: Context) {
         signal: AbortSignal.timeout(10000),
         headers: {
           "content-type": "application/json",
-          ...(!login && token ? { Authorization: "Bearer " + token } : {}),
+          ...(!login && !register && token
+            ? { Authorization: "Bearer " + token }
+            : {}),
         },
         body: read || req.method === "DELETE" ? undefined : await req.text(),
       },
@@ -79,7 +99,9 @@ async function handle(req: NextRequest, ctx: Context) {
           : status === 403
             ? "Only the owner can change this listing."
             : status === 409
-              ? "This trade is already open or the listings have changed."
+              ? register
+                ? "This email is unavailable. Try signing in."
+                : "This trade is already open or the listings have changed."
               : status === 404
                 ? "This member or listing is no longer available."
                 : status === 400
@@ -90,7 +112,40 @@ async function handle(req: NextRequest, ctx: Context) {
       if (status === 401 && !login) res.cookies.delete(cookie);
       return res;
     }
+    if (req.method === "DELETE" && route === "users/me") {
+      const res = respond({ success: true });
+      res.cookies.delete(cookie);
+      return res;
+    }
     const data = await upstream.json();
+    if (profile) {
+      const {
+        id,
+        displayName,
+        bio,
+        trust,
+        totalTrades,
+        completedTrades,
+        listings,
+      } = data;
+      return respond({
+        id,
+        displayName,
+        bio,
+        trust,
+        totalTrades,
+        completedTrades,
+        listings: listings.map(
+          ({ id, title, type, tags, category }: Record<string, unknown>) => ({
+            id,
+            title,
+            type,
+            tags,
+            category,
+          }),
+        ),
+      });
+    }
     if (login) {
       const res = respond({ success: true });
       res.cookies.set(cookie, data.accessToken, {
@@ -105,7 +160,9 @@ async function handle(req: NextRequest, ctx: Context) {
       return res;
     }
     return respond(
-      route === "session" ? { id: target.slice(6), trust: data } : data,
+      route === "session"
+        ? { id: target.slice(6), trust: data, expiresAt }
+        : data,
       upstream.status,
     );
   } catch {

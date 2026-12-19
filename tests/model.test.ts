@@ -53,3 +53,27 @@ test("pins ignore missing, mismatched or off-page locations", () => {
     [],
   );
 });
+import { credentials, profileFields } from "../lib/account";
+test("email and UTF-8 password validation match account constraints", () => {
+  const fields = new FormData();
+  fields.set("email", "bad");
+  fields.set("password", "x".repeat(10));
+  assert.throws(() => credentials(fields));
+  fields.set("email", "test@example.com");
+  fields.set("password", "é".repeat(36));
+  assert.equal(credentials(fields).email, "test@example.com");
+  fields.set("password", "é".repeat(37));
+  assert.throws(() => credentials(fields));
+});
+test("reject blank names, long names and bios above 160 characters", () => {
+  const fields = new FormData();
+  for (const name of [" ", "a".repeat(81)]) {
+    fields.set("displayName", name);
+    assert.throws(() => profileFields(fields));
+  }
+  fields.set("displayName", " Alex ");
+  fields.set("bio", "b".repeat(160));
+  assert.equal(profileFields(fields).displayName, "Alex");
+  fields.set("bio", "b".repeat(161));
+  assert.throws(() => profileFields(fields));
+});

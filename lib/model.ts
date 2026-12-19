@@ -21,6 +21,7 @@ export type Trust = {
 };
 export type Person = { id: string; displayName: string };
 export type Data = {
+  expiresAt?: number;
   me: Person;
   trust: Trust;
   matches: Match[];
@@ -78,6 +79,11 @@ export const pathText = (
     : path.length === 1
       ? "This is your own trust profile."
       : path.map((id) => (id === me ? "You" : label(names, id))).join(" → ");
+// Reuse a single channel per tab so a sign-out never reloads its own sender.
+export const authEvents =
+  typeof window !== "undefined" && typeof BroadcastChannel !== "undefined"
+    ? new BroadcastChannel("skillloop-auth")
+    : null;
 export async function api<T>(
   path: string,
   body?: unknown,
@@ -96,6 +102,14 @@ export async function api<T>(
     if (response.status === 401 && path !== "login")
       window.dispatchEvent(new Event("session-expired"));
     throw Error(data.message);
+  }
+  if (
+    typeof BroadcastChannel !== "undefined" &&
+    (path === "login" ||
+      path === "logout" ||
+      (path === "users/me" && method === "DELETE"))
+  ) {
+    authEvents?.postMessage("changed");
   }
   return data;
 }

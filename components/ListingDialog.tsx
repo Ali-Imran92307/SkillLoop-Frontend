@@ -110,7 +110,10 @@ export default function ListingDialog({
           <p style={{ whiteSpace: "pre-wrap" }}>{detail.description}</p>
           <p>{detail.tags.map((t) => "#" + t).join(" ")}</p>
           <p>
-            Trust score {detail.trust} ·{" "}
+            <a className="link-primary" href={"/members/" + detail.owner}>
+              View profile
+            </a>{" "}
+            · Trust score {detail.trust} ·{" "}
             {detail.lat == null ? "No location" : "Approximate area available"}
           </p>
           {owner && (
