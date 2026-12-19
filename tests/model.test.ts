@@ -77,3 +77,36 @@ test("reject blank names, long names and bios above 160 characters", () => {
   fields.set("bio", "b".repeat(161));
   assert.throws(() => profileFields(fields));
 });
+import { actions, box, merge, Trade } from "../lib/trades";
+test("actions respect sender, recipient and terminal states", () => {
+  const pending = { sender: "a", recipient: "b", status: "pending" } as Trade;
+  assert.deepEqual(actions(pending, "a"), ["Withdraw"]);
+  assert.deepEqual(actions(pending, "b"), ["Accept", "Decline"]);
+  assert.equal(box(pending, "a"), "Sent");
+  assert.equal(box(pending, "b"), "Incoming");
+  for (const user of ["a", "b"]) {
+    assert.deepEqual(actions({ ...pending, status: "accepted" }, user), [
+      "Complete",
+      "Cancel",
+    ]);
+    assert.deepEqual(actions({ ...pending, status: "completed" }, user), [
+      "Vouch",
+    ]);
+    for (const status of ["withdrawn", "declined", "cancelled"] as const)
+      assert.deepEqual(actions({ ...pending, status }, user), []);
+  }
+  assert.deepEqual(actions({ ...pending, status: "accepted" }, "c"), []);
+});
+test("merge history without duplicate live events, lost precision or read-state regression", () => {
+  const events = [
+    { id: "9007199254740993", read_at: "today" },
+    { id: "9", read_at: null },
+  ];
+  assert.deepEqual(
+    merge(events, [
+      { id: "9007199254740992", read_at: null },
+      { id: events[0].id, read_at: null },
+    ]),
+    [events[1], { id: "9007199254740992", read_at: null }, events[0]],
+  );
+});

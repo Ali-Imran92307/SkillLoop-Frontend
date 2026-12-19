@@ -24,6 +24,7 @@ import {
 } from "../lib/model";
 import { load } from "../lib/data";
 import { Network, Stats } from "../components/Trust";
+import { TradeLink } from "../components/TradeLink";
 import Listings from "../components/Listings";
 import { useExpiry } from "../components/Auth";
 import { Dialog } from "../components/Dialog";
@@ -178,7 +179,7 @@ function Workspace({
               ))}
             </div>
             <div className="d-flex align-items-center gap-3">
-              {demo && <small>Demo</small>}
+              {demo ? <small>Demo</small> : <TradeLink />}
               <button
                 className="btn btn-sm btn-outline-primary"
                 onClick={() => (demo ? setModal("login") : logout())}

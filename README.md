@@ -11,7 +11,7 @@ For real data, run the SkillLoop API and choose Sign in to log in or create an a
 ## Shared frontend interfaces
 
 - Use the typed api helper in lib/model.ts with relative paths. The Next.js handler in app/api proxies approved endpoints, keeps bearer tokens in an HTTP-only cookie and clears expired sessions. Use POST login with email and password, GET session for the member ID and trust profile, and POST logout with an empty object. The proxy maps POST register and login to the backend auth endpoints. PATCH and DELETE users/me use the authenticated member identity.
-- The dashboard loads matches and resolves member names from public profiles. The server supplies the proposal pair. Only pass offerId and wantId from that pair to the trade dialog. The featured listing is not the partner's request. The current dialog submits to POST trades with an optional note. Trade history and messaging can build on this flow.
+- The dashboard loads matches and resolves member names from public profiles. The server supplies the proposal pair. Only pass offerId and wantId from that pair to the trade dialog. The featured listing is not the partner's request. The current dialog submits to POST trades with an optional note. Manage proposals and conversations in Trades.
 - Trust network arrows run from giver to recipient. Select a member or open their name on a match card. Text paths accompany the diagram.
 
 ## Checks
@@ -35,3 +35,11 @@ Choose Sign in → Create an account to register. Registration signs the member 
 Share /members/{id} for a public profile. It includes the display name, bio, trust score, trade counts and published listing summaries. Listings and live matches link to these pages. The browser receives the session expiry time and keeps the token in an HTTP-only cookie. Expiry prompts the member to sign in again. Signing out or deactivating clears the cookie and notifies other open member tabs.
 
 The LOCAL_INTEGRATION suite also registers disposable users, checks duplicate emails and incorrect passwords, creates a draft and a published listing, and deactivates a test account. Run it only against an isolated local database.
+
+## Trades, chat and notifications
+
+Sign in and open Trades in the header. Select New proposal, start from another member’s published request in Listings, or use the proposal on a compatible match. Accepting a request shares the saved meetup on the request with the other participant while the trade is active. Completed and cancelled conversations remain readable. Only completed trades allow a vouch. The API enforces one per participant.
+
+The /api/live route needs a long-running Next.js Node server. It uses the HTTP-only session cookie to authenticate Socket.IO to the API origin and joins the selected active trade. It streams events to the browser using EventSource. Allow outbound WebSocket connections to /socket.io and disable buffering on /api/live in reverse proxies. Message writes use the authenticated REST endpoint so saved responses and socket events can be merged by decimal string ID. Reconnection refreshes trades, notifications, unread count and message history. The backend must use a single process or shared socket rooms for live delivery across instances.
+
+The LOCAL_INTEGRATION suite uses isolated browser contexts and disposable database records for two participants and an outsider. It exercises role checks, meetup access, offline recovery, chat closure, read status and duplicate vouches.

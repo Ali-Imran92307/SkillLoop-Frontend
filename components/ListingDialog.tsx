@@ -116,6 +116,11 @@ export default function ListingDialog({
             · Trust score {detail.trust} ·{" "}
             {detail.lat == null ? "No location" : "Approximate area available"}
           </p>
+          {!owner && detail.type === "want" && (
+            <a className="btn btn-primary" href={"/trades?want=" + detail.id}>
+              Propose trade
+            </a>
+          )}
           {owner && (
             <>
               <button

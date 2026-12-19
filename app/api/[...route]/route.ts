@@ -35,6 +35,18 @@ async function handle(req: NextRequest, ctx: Context) {
   const base = (
     process.env.SKILLLOOP_API_URL || "http://127.0.0.1:3000/api"
   ).replace(/\/$/, "");
+  const tradeRead =
+    read &&
+    /^(trades(\/[a-f0-9-]{36}(\/messages)?)?|notifications(\/unread)?|listings\/[a-f0-9-]{36}\/meetup\/[a-f0-9-]{36})$/.test(
+      route,
+    );
+  const tradeWrite =
+    (req.method === "PATCH" &&
+      /^(trades\/[a-f0-9-]{36}\/(accept|decline|withdraw|cancel|complete)|notifications\/\d{1,19}\/read)$/.test(
+        route,
+      )) ||
+    (req.method === "POST" &&
+      /^trades\/[a-f0-9-]{36}\/(messages|vouch)$/.test(route));
   const allowed =
     req.method === "PATCH" || req.method === "DELETE"
       ? item || route === "users/me"
@@ -47,7 +59,7 @@ async function handle(req: NextRequest, ctx: Context) {
         : login ||
           register ||
           ["trades", "listings", "listings/lookup"].includes(route);
-  if (!allowed) return fail("Unknown route", 404);
+  if (!allowed && !tradeRead && !tradeWrite) return fail("Unknown route", 404);
   try {
     let target = login || register ? "auth/" + route : route;
     let expiresAt: number | undefined;
@@ -74,7 +86,7 @@ async function handle(req: NextRequest, ctx: Context) {
       target = "trust/" + sub;
     }
     const upstream = await fetch(
-      base + "/" + target + (browse ? req.nextUrl.search : ""),
+      base + "/" + target + (browse || tradeRead ? req.nextUrl.search : ""),
       {
         method: req.method,
         redirect: "error",
@@ -86,27 +98,42 @@ async function handle(req: NextRequest, ctx: Context) {
             ? { Authorization: "Bearer " + token }
             : {}),
         },
-        body: read || req.method === "DELETE" ? undefined : await req.text(),
+        body:
+          read ||
+          req.method === "DELETE" ||
+          (tradeWrite && req.method === "PATCH")
+            ? undefined
+            : await req.text(),
       },
     );
     if (!upstream.ok) {
       const status = upstream.status;
       const res = fail(
-        status === 401
-          ? login
-            ? "Check your email and password."
-            : "Session expired. Please sign in again."
-          : status === 403
-            ? "Only the owner can change this listing."
-            : status === 409
-              ? register
-                ? "This email is unavailable. Try signing in."
-                : "This trade is already open or the listings have changed."
-              : status === 404
-                ? "This member or listing is no longer available."
-                : status === 400
-                  ? "Check the supplied details."
-                  : "Could not load SkillLoop. Please try again.",
+        status === 404 && route.includes("/meetup/")
+          ? "No meetup shared."
+          : status === 403 && (tradeRead || tradeWrite)
+            ? "You cannot perform this action."
+            : status === 404 && (tradeRead || tradeWrite)
+              ? "This trade or notification is unavailable."
+              : status === 409 && tradeWrite
+                ? route.endsWith("/vouch")
+                  ? "Already vouched or partner unavailable."
+                  : "The trade or listing has changed. Refresh to see its current status."
+                : status === 401
+                  ? login
+                    ? "Check your email and password."
+                    : "Session expired. Please sign in again."
+                  : status === 403
+                    ? "Only the owner can change this listing."
+                    : status === 409
+                      ? register
+                        ? "This email is unavailable. Try signing in."
+                        : "This trade is already open or the listings have changed."
+                      : status === 404
+                        ? "This member or listing is no longer available."
+                        : status === 400
+                          ? "Check the supplied details."
+                          : "Could not load SkillLoop. Please try again.",
         status,
       );
       if (status === 401 && !login) res.cookies.delete(cookie);
