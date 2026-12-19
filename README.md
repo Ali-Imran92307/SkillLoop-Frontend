@@ -19,3 +19,11 @@ For real data, run the SkillLoop API and sign in with an existing account. The s
 Run `npm test`, `npm run typecheck` and `npm run build`. Install Chromium with `npx playwright install chromium` or set BROWSER_CHANNEL to chrome for an installed copy of Chrome. Then run `npm run test:e2e`. Playwright starts the production build on port 3100 if needed.
 
 Set LOCAL_INTEGRATION to 1 only with a disposable SkillLoop API and database on 127.0.0.1:3000 and the frontend targeting that API. This enables a browser test that creates two test users, publishes listings and submits a proposal. It leaves the records in that test database.
+
+## Listings and Google Maps
+
+Open Listings to browse the public API, including when the dashboard is in demo mode. Sign in for My listings, address search and publishing. Choose a location before applying a radius or nearest sorting. The list works without a location or a map.
+
+For the optional interactive map, configure NEXT_PUBLIC_GOOGLE_MAPS_API_KEY with a browser key restricted to your frontend origins and the Maps JavaScript API. Set NEXT_PUBLIC_GOOGLE_MAP_ID for production advanced markers and rebuild Next.js. Without a browser key the map panel offers Google Maps links to approximate areas. The list and map use the same filters and pagination. Positions come from public listing cells, never private trade coordinates.
+
+Address search uses the backend's GOOGLE_MAPS_API_KEY for geocoding. Keep this separate server credential out of the frontend. For the disposable integration tests, leave geocoding disabled so the unavailable-service case can run. These tests also exercise owner authorization, publishing, editing and confirmed deletion.

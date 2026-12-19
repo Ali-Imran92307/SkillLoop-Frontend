@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   Network as Graph,
+  Compass,
   Layers,
   ArrowRight,
   ArrowLeftRight,
@@ -27,6 +28,7 @@ import { Dialog } from "../components/Dialog";
 import { Illustration } from "../components/Art";
 
 export default function Page() {
+  const [destination, navigate] = useState(0);
   const [data, setData] = useState<Data>(),
     [error, setError] = useState(""),
     [version, setVersion] = useState(0);
@@ -60,7 +62,13 @@ export default function Page() {
     }
   }
   return data ? (
-    <Workspace data={data} reload={reload} logout={logout} />
+    <Workspace
+      initial={destination}
+      navigate={navigate}
+      data={data}
+      reload={reload}
+      logout={logout}
+    />
   ) : (
     <main className="container text-center py-5">
       {error ? (
@@ -79,18 +87,24 @@ export default function Page() {
     </main>
   );
 }
-const tabs = ["Dashboard", "Matches", "Trust network"];
+import Listings from "../components/Listings";
+const tabs = ["Dashboard", "Matches", "Trust network", "Listings"];
 function Workspace({
+  initial,
+  navigate,
   data,
   reload,
   logout,
 }: {
+  initial: number;
+  navigate: (index: number) => void;
   data: Data;
   reload: () => void;
   logout: () => void;
 }) {
+  useEffect(() => navigate(0), [navigate]);
   const { me, names, demo } = data;
-  const [tab, setTab] = useState(0),
+  const [tab, setTab] = useState(initial),
     [member, setMember] = useState(me.id),
     [menu, setMenu] = useState(false);
   const [modal, setModal] = useState<Match | "login" | null>(null),
@@ -98,7 +112,13 @@ function Workspace({
   const [query, search] = useState(""),
     [filter, select] = useState("All"),
     [sort, order] = useState("Recommended");
+  const [dirty, markDirty] = useState(false);
   function go(index: number, id = me.id) {
+    if (dirty && index !== 3) {
+      navigate(index);
+      reload();
+      return;
+    }
     setTab(index);
     setMember(id);
     setMenu(false);
@@ -115,7 +135,7 @@ function Workspace({
   return (
     <>
       <header className="bg-white border-bottom">
-        <nav className="container navbar navbar-expand-md">
+        <nav className="container navbar navbar-expand-lg">
           <button className="brand" onClick={() => go(0)}>
             <img width={38} height={38} alt="" src="/icon.svg" />
             SkillLoop
@@ -130,7 +150,7 @@ function Workspace({
           </button>
           <div className={"navbar-collapse collapse " + (menu ? "show" : "")}>
             <div className="navbar-nav mx-auto">
-              {[LayoutDashboard, Layers, Graph].map((Icon, i) => (
+              {[LayoutDashboard, Layers, Graph, Compass].map((Icon, i) => (
                 <button
                   key={i}
                   aria-current={tab === i ? "page" : undefined}
@@ -169,7 +189,13 @@ function Workspace({
             <Stats trust={data.trust} open={() => go(2)} />
           </>
         )}
-        {tab === 2 ? (
+        {tab === 3 ? (
+          <Listings
+            data={data}
+            signIn={() => setModal("login")}
+            changed={() => markDirty(true)}
+          />
+        ) : tab === 2 ? (
           <Network data={data} id={member} choose={setMember} />
         ) : (
           <>

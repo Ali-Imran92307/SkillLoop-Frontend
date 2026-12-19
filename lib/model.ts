@@ -82,9 +82,10 @@ export async function api<T>(
   path: string,
   body?: unknown,
   signal?: AbortSignal,
+  method = body === undefined ? "GET" : "POST",
 ): Promise<T> {
   const response = await fetch("/api/" + path, {
-    method: body === undefined ? "GET" : "POST",
+    method,
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
     signal,

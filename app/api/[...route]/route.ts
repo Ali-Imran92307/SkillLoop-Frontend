@@ -20,19 +20,29 @@ async function handle(req: NextRequest, ctx: Context) {
     return fail("Invalid origin", 403);
   const token = req.cookies.get(cookie)?.value;
   if (read && route === "session" && !token) return respond(null);
-  if (!read && route === "logout") {
+  if (req.method === "POST" && route === "logout") {
     const res = respond(null);
     res.cookies.delete(cookie);
     return res;
   }
-  const login = !read && route === "login";
-  if (!login && !token) return fail("Sign in again to continue.", 401);
+  const login = req.method === "POST" && route === "login";
+  const browse = read && (route === "listings" || route === "listings/pins");
+  const item = /^listings\/[a-f0-9-]{36}$/i.test(route);
+  if (!login && !token && !browse && !(read && item))
+    return fail("Sign in again to continue.", 401);
   const base = (
     process.env.SKILLLOOP_API_URL || "http://127.0.0.1:3000/api"
   ).replace(/\/$/, "");
-  const allowed = read
-    ? /^(matches|session|(trust|users|listings)\/[\da-f-]{36})$/i.test(route)
-    : login || route === "trades";
+  const allowed =
+    req.method === "PATCH" || req.method === "DELETE"
+      ? item
+      : read
+        ? browse ||
+          route === "listings/mine" ||
+          /^(matches|session|(trust|users|listings)\/[\da-f-]{36})$/i.test(
+            route,
+          )
+        : login || ["trades", "listings", "listings/lookup"].includes(route);
   if (!allowed) return fail("Unknown route", 404);
   try {
     let target = login ? "auth/login" : route;
@@ -45,17 +55,20 @@ async function handle(req: NextRequest, ctx: Context) {
         return fail("Session expired.", 401);
       target = "trust/" + sub;
     }
-    const upstream = await fetch(base + "/" + target, {
-      method: req.method,
-      redirect: "error",
-      cache: "no-store",
-      signal: AbortSignal.timeout(10000),
-      headers: {
-        "content-type": "application/json",
-        ...(!login ? { Authorization: "Bearer " + token } : {}),
+    const upstream = await fetch(
+      base + "/" + target + (browse ? req.nextUrl.search : ""),
+      {
+        method: req.method,
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+        headers: {
+          "content-type": "application/json",
+          ...(!login && token ? { Authorization: "Bearer " + token } : {}),
+        },
+        body: read || req.method === "DELETE" ? undefined : await req.text(),
       },
-      body: read ? undefined : await req.text(),
-    });
+    );
     if (!upstream.ok) {
       const status = upstream.status;
       const res = fail(
@@ -63,13 +76,15 @@ async function handle(req: NextRequest, ctx: Context) {
           ? login
             ? "Check your email and password."
             : "Session expired. Please sign in again."
-          : status === 409
-            ? "This trade is already open or the listings have changed."
-            : status === 404
-              ? "This member or listing is no longer available."
-              : status === 400
-                ? "Check the supplied details."
-                : "Could not load SkillLoop. Please try again.",
+          : status === 403
+            ? "Only the owner can change this listing."
+            : status === 409
+              ? "This trade is already open or the listings have changed."
+              : status === 404
+                ? "This member or listing is no longer available."
+                : status === 400
+                  ? "Check the supplied details."
+                  : "Could not load SkillLoop. Please try again.",
         status,
       );
       if (status === 401 && !login) res.cookies.delete(cookie);
@@ -100,4 +115,4 @@ async function handle(req: NextRequest, ctx: Context) {
     );
   }
 }
-export { handle as GET, handle as POST };
+export { handle as GET, handle as POST, handle as PATCH, handle as DELETE };

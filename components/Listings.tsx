@@ -1,0 +1,339 @@
+import { useState, useEffect, FormEvent } from "react";
+import { MapPinned, Plus, Search, ShieldCheck, ArrowRight } from "lucide-react";
+import { api, Data } from "../lib/model";
+import {
+  Listing,
+  Point,
+  Pin,
+  pageSize,
+  query,
+  visiblePins,
+} from "../lib/listings";
+import ListingDialog from "./ListingDialog";
+import ListingMap from "./ListingMap";
+import Location from "./Location";
+import { Illustration } from "./Art";
+
+export default function Listings({
+  data,
+  signIn,
+  changed,
+}: {
+  data: Data;
+  signIn: () => void;
+  changed: () => void;
+}) {
+  const [mine, setMine] = useState(false),
+    [map, setMap] = useState(false),
+    [page, setPage] = useState(0);
+  const [filters, setFilters] = useState(""),
+    [point, choose] = useState<(Point & { label: string }) | null>(null);
+  const [validation, warn] = useState(""),
+    [notice, notify] = useState(""),
+    [error, fail] = useState(""),
+    [retry, refresh] = useState(0);
+  const [rows, show] = useState<Listing[]>(),
+    [pins, mark] = useState<Pin[]>(),
+    [mapError, mapFail] = useState(false);
+  const [dialog, open] = useState<Listing | "new" | null>(null);
+  const params = new URLSearchParams(filters);
+  params.set("limit", String(pageSize + 1));
+  params.set("offset", String(page * pageSize));
+  const search = "?" + params.toString();
+  useEffect(() => {
+    const c = new AbortController();
+    show(undefined);
+    fail("");
+    api<Listing[]>(
+      mine ? "listings/mine" : "listings" + search,
+      undefined,
+      c.signal,
+    )
+      .then((list) => {
+        if (!c.signal.aborted) show(list);
+      })
+      .catch((e) => {
+        if (!c.signal.aborted) fail(e.message);
+      });
+    return () => c.abort();
+  }, [search, mine, retry]);
+  useEffect(() => {
+    mark(undefined);
+    mapFail(false);
+    if (!map || mine || !rows?.length) return;
+    const c = new AbortController();
+    api<Pin[]>("listings/pins" + search, undefined, c.signal)
+      .then((p) => {
+        if (!c.signal.aborted) mark(visiblePins(rows.slice(0, pageSize), p));
+      })
+      .catch(() => {
+        if (!c.signal.aborted) mapFail(true);
+      });
+    return () => c.abort();
+  }, [search, rows, map, mine]);
+  function apply(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    try {
+      setFilters(query(new FormData(e.currentTarget), point ?? undefined));
+      setPage(0);
+      warn("");
+      notify("");
+      refresh((n) => n + 1);
+    } catch (e) {
+      warn((e as Error).message);
+    }
+  }
+  function reset() {
+    setPage(0);
+    setFilters("");
+    choose(null);
+    warn("");
+    notify("");
+  }
+  function switchView(own: boolean) {
+    reset();
+    setMine(own);
+    setMap(false);
+  }
+  function saved(msg: string) {
+    open(null);
+    switchView(true);
+    notify(msg);
+    refresh((n) => n + 1);
+    changed();
+  }
+  const items = mine ? rows : rows?.slice(0, pageSize);
+  return (
+    <>
+      <div className="d-flex gap-2 flex-wrap align-items-center justify-content-between mb-4">
+        <div>
+          <h1>Skill listings</h1>
+          <p className="mb-0 text-secondary">
+            {data.demo
+              ? "Browse public listings. Sign in to manage your own."
+              : "Find a skill to learn or share what you know."}
+          </p>
+        </div>
+        <button
+          className="btn btn-primary"
+          onClick={() => (data.demo ? signIn() : open("new"))}
+        >
+          <Plus size={18} /> New listing
+        </button>
+      </div>
+      <div className="d-flex flex-wrap gap-2 mb-3">
+        <button
+          className={"btn " + (!mine ? "btn-dark" : "btn-light")}
+          onClick={() => switchView(false)}
+        >
+          Browse
+        </button>
+        {!data.demo && (
+          <button
+            className={"btn " + (mine ? "btn-dark" : "btn-light")}
+            onClick={() => switchView(true)}
+          >
+            My listings
+          </button>
+        )}
+        {!mine && (
+          <button
+            className="btn btn-outline-primary ms-auto"
+            aria-pressed={map}
+            onClick={() => setMap(!map)}
+          >
+            <MapPinned size={17} /> {map ? "Hide map" : "Show map"}
+          </button>
+        )}
+      </div>
+      {!mine && (
+        <form className="card p-3 mb-4" onSubmit={apply} onReset={reset}>
+          <div className="row g-2">
+            <div className="col-lg-5">
+              <input
+                className="form-control"
+                name="keyword"
+                maxLength={120}
+                aria-label="Keyword"
+                placeholder="Search skills, descriptions or tags"
+              />
+            </div>
+            <div className="col-lg-2 col-5">
+              <select
+                className="form-select"
+                name="type"
+                aria-label="Listing type"
+              >
+                <option value="">All types</option>
+                <option value="offer">Offers</option>
+                <option value="want">Wants</option>
+              </select>
+            </div>
+            <div className="col-lg-2 col-7">
+              <input
+                className="form-control"
+                name="category"
+                aria-label="Category"
+                maxLength={64}
+                placeholder="Category"
+              />
+            </div>
+            <div className="col-lg-3">
+              <input
+                className="form-control"
+                name="tags"
+                aria-label="Tags"
+                placeholder="Tags, comma separated"
+              />
+            </div>
+          </div>
+          <div className="d-flex flex-wrap gap-2 mt-2">
+            <select
+              className="form-select w-auto flex-fill"
+              aria-label="Sort listings"
+              name="sort"
+            >
+              <option value="recent">Newest first</option>
+              <option value="nearest">Nearest first</option>
+            </select>
+            <input
+              className="form-control w-auto flex-fill"
+              aria-label="Radius in km"
+              type="number"
+              name="radiusKm"
+              min="0.01"
+              step="0.01"
+              max="20016"
+              placeholder="Radius in km"
+            />
+            <Location member={!data.demo} value={point} choose={choose} />
+            <button type="reset" className="btn link-primary">
+              Reset
+            </button>
+            <button className="btn btn-primary flex-grow-1">
+              <Search size={17} /> Search
+            </button>
+          </div>
+          {validation && (
+            <small role="alert" className="text-danger mt-2">
+              {validation}
+            </small>
+          )}
+        </form>
+      )}
+      {notice && (
+        <p role="status" className="alert alert-success">
+          {notice}
+        </p>
+      )}
+      {error ? (
+        <p role="alert">
+          {error}{" "}
+          <button
+            className="btn btn-outline-primary"
+            onClick={() => refresh((n) => n + 1)}
+          >
+            Retry
+          </button>
+        </p>
+      ) : !items ? (
+        <p role="status">Loading listings…</p>
+      ) : !items.length ? (
+        <p className="card p-4">
+          {mine
+            ? "You have no listings yet."
+            : "No listings found. Try changing the filters."}
+        </p>
+      ) : (
+        <>
+          {map &&
+            (mapError ? (
+              <p role="alert">
+                Map unavailable. Listings are still available below.
+              </p>
+            ) : pins ? (
+              <ListingMap
+                pins={pins}
+                open={(id) => open(items.find((x) => x.id === id)!)}
+              />
+            ) : (
+              <p role="status">Loading map…</p>
+            ))}
+          <div className="row g-4">
+            {items.map((item) => (
+              <article key={item.id} className="col-md-6 col-lg-4">
+                <div className="card h-100 overflow-hidden">
+                  <Illustration title={item.title} />
+                  <div className="card-body d-flex flex-column gap-2">
+                    <div className="d-flex align-items-center gap-2">
+                      <span className="badge rounded-pill text-bg-light text-capitalize">
+                        {item.type}
+                      </span>
+                      <small>{item.category}</small>
+                      {item.status === "draft" && <b>Draft</b>}
+                      <span className="score">
+                        <ShieldCheck size={16} />
+                        {item.trust}
+                      </span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p className="text-secondary mb-1">
+                      {item.description.length > 110
+                        ? item.description.slice(0, 110) + "…"
+                        : item.description}
+                    </p>
+                    <small>{item.tags.map((t) => "#" + t).join(" ")}</small>
+                    <div className="d-flex align-items-center justify-content-between mt-auto">
+                      <small>
+                        {item.distanceKm != null
+                          ? "≈ " + item.distanceKm + " km"
+                          : item.lat != null
+                            ? "Meetup available"
+                            : "No location"}
+                      </small>
+                      <button
+                        className="btn link-primary px-0"
+                        onClick={() => open(item)}
+                      >
+                        View details <ArrowRight size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+      {!mine && (
+        <div className="d-flex gap-3 align-items-center justify-content-center mt-4">
+          <button
+            className="btn btn-outline-primary"
+            disabled={!page}
+            onClick={() => setPage(page - 1)}
+          >
+            Previous
+          </button>
+          Page {page + 1}
+          <button
+            className="btn btn-outline-primary"
+            disabled={!rows || rows.length <= pageSize}
+            onClick={() => setPage(page + 1)}
+          >
+            Next
+          </button>
+        </div>
+      )}
+      {dialog && (
+        <ListingDialog
+          item={dialog === "new" ? undefined : dialog}
+          owner={
+            !data.demo && (dialog === "new" || dialog.owner === data.me.id)
+          }
+          close={() => open(null)}
+          saved={saved}
+        />
+      )}
+    </>
+  );
+}

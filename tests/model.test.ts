@@ -32,3 +32,24 @@ test("disconnected members retain zero trust", () => {
     "You → Sara Ahmed → Hamza Khan",
   );
 });
+import { query, tags, visiblePins, Listing } from "../lib/listings";
+test("normalize tags and reject extra, blank or duplicate entries", () => {
+  assert.deepEqual(tags(" Art, JS, CSS "), ["art", "js", "css"]);
+  for (const t of ["a,b,c,d", "a,,b", "Art,art"]) assert.throws(() => tags(t));
+});
+test("nearest requires a location and rounds search coordinates", () => {
+  const form = new FormData();
+  form.set("sort", "nearest");
+  assert.throws(() => query(form));
+  assert.match(query(form, { lat: 10.123456, lon: 0 }), /lat=10.123&lon=0.000/);
+});
+test("pins ignore missing, mismatched or off-page locations", () => {
+  const row = { id: "a", title: "Art", lat: 1, lon: 2 } as Listing;
+  const pin = { id: "a", title: "Art", position: { lat: 1, lng: 2 } };
+  assert.deepEqual(visiblePins([row], [pin, { ...pin, id: "b" }]), [pin]);
+  assert.deepEqual(visiblePins([{ ...row, lat: null }], [pin]), []);
+  assert.deepEqual(
+    visiblePins([row], [{ ...pin, position: { lat: 1.01, lng: 2 } }]),
+    [],
+  );
+});
