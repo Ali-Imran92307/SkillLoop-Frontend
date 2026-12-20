@@ -146,6 +146,8 @@ test("real listing draft, publication, private location, owner permissions and d
   await button(page, "Save draft").click();
   await expect(modal.getByRole("alert")).toContainText("three");
   await modal.getByLabel(/Tags/).fill("Camera");
+  const geocode = "https://api.mapbox.com/search/geocode/v6/forward?*";
+  await page.route(geocode, (r) => r.fulfill({ status: 503, json: {} }));
   await modal.getByLabel("Area").fill("Sample place");
   await modal.getByText("Find area").click();
   await expect(modal.getByText(/lookup unavailable/)).toBeVisible();
@@ -168,6 +170,18 @@ test("real listing draft, publication, private location, owner permissions and d
   expect(listing.lat).not.toBeNull();
   expect(listing.lat).not.toBe(33.712345);
   await button(page, "Browse").click();
+  await page.route(geocode, (r) =>
+    r.fulfill({
+      json: {
+        features: [
+          {
+            geometry: { coordinates: [73.11, 33.71] },
+            properties: { full_address: "Nearby town" },
+          },
+        ],
+      },
+    }),
+  );
   await page.route("**/api/listings/lookup", (route) =>
     route.fulfill({ json: [{ label: "Nearby town", lat: 33.71, lon: 73.11 }] }),
   );
@@ -182,9 +196,13 @@ test("real listing draft, publication, private location, owner permissions and d
   const link = page.getByRole("link", { name: new RegExp(title) });
   await expect(link).toHaveAttribute(
     "href",
-    "https://www.google.com/maps/search/?api=1&query=" +
+    "https://www.openstreetmap.org/?mlat=" +
       listing.lat +
-      "," +
+      "&mlon=" +
+      listing.lon +
+      "#map=13/" +
+      listing.lat +
+      "/" +
       listing.lon,
   );
   await expect(page.getByRole("article")).toHaveCount(1);

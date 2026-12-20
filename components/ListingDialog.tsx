@@ -206,6 +206,7 @@ export default function ListingDialog({
                   trade partners can see the exact point.
                 </small>
                 <Location
+                  meetup
                   member
                   value={
                     point === undefined && item?.lat != null

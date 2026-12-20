@@ -1,3 +1,4 @@
+import "mapbox-gl/dist/mapbox-gl.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource-variable/manrope/index.css";

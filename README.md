@@ -20,13 +20,11 @@ Run `npm test`, `npm run typecheck` and `npm run build`. Install Chromium with `
 
 Set LOCAL_INTEGRATION to 1 only with a disposable SkillLoop API and database on 127.0.0.1:3000 and the frontend targeting that API. This enables a browser test that creates two test users, publishes listings and submits a proposal. It leaves the records in that test database.
 
-## Listings and Google Maps
+## Listings and Mapbox
 
-Open Listings to browse the public API, including when the dashboard is in demo mode. Sign in for My listings, address search and publishing. Choose a location before applying a radius or nearest sorting. The list works without a location or a map.
+Copy .env.example to .env.local and set NEXT_PUBLIC_MAPBOX_TOKEN to a public Mapbox token. Configure the same variable before building on your host. Restart Next.js or rebuild after changes. Public tokens are visible to browsers. Restrict the token to your allowed site URLs including local development origins. Never supply a secret token.
 
-For the optional interactive map, configure NEXT_PUBLIC_GOOGLE_MAPS_API_KEY with a browser key restricted to your frontend origins and the Maps JavaScript API. Set NEXT_PUBLIC_GOOGLE_MAP_ID for production advanced markers and rebuild Next.js. Without a browser key the map panel offers Google Maps links to approximate areas. The list and map use the same filters and pagination. Positions come from public listing cells, never private trade coordinates.
-
-Address search uses the backend's GOOGLE_MAPS_API_KEY for geocoding. Keep this separate server credential out of the frontend. For the disposable integration tests, leave geocoding disabled so the unavailable-service case can run. These tests also exercise owner authorization, publishing, editing and confirmed deletion.
+Listings → Show map loads Mapbox Streets on demand. Numbered markers use only approximate public areas from the current results page. The list and OpenStreetMap area links work without WebGL or a token. Signed-in members can search an area using Mapbox Geocoding v6 for radius or nearest results. In the listing editor, choose an area and click the map to set a meetup or use device location. Temporary geocoding results are never saved as meetup coordinates. When Mapbox is unconfigured the existing backend lookup remains available if configured.
 
 ## Accounts and profiles
 
@@ -43,3 +41,5 @@ Sign in and open Trades in the header. Select New proposal, start from another m
 The /api/live route needs a long-running Next.js Node server. It uses the HTTP-only session cookie to authenticate Socket.IO to the API origin and joins the selected active trade. It streams events to the browser using EventSource. Allow outbound WebSocket connections to /socket.io and disable buffering on /api/live in reverse proxies. Message writes use the authenticated REST endpoint so saved responses and socket events can be merged by decimal string ID. Reconnection refreshes trades, notifications, unread count and message history. The backend must use a single process or shared socket rooms for live delivery across instances.
 
 The LOCAL_INTEGRATION suite uses isolated browser contexts and disposable database records for two participants and an outsider. It exercises role checks, meetup access, offline recovery, chat closure, read status and duplicate vouches.
+
+To exercise live Mapbox search and tile loading, set MAPBOX_LIVE=1 alongside LOCAL_INTEGRATION=1 before running the browser tests with WebGL enabled. This test uses the configured public token and a disposable listing.

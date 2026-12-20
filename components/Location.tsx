@@ -1,22 +1,27 @@
 import { useRef, useState } from "react";
 import { LocateFixed, MapPin } from "lucide-react";
-import { Point } from "../lib/listings";
+import { Place, findPlaces, token } from "../lib/mapbox";
+import Mapbox from "./Mapbox";
 import { api } from "../lib/model";
-type Place = Point & { label: string };
+
 export default function Location({
   value,
   choose,
   member,
+  meetup = false,
 }: {
   value?: Place | null;
   choose: (p: Place | null) => void;
   member: boolean;
+  meetup?: boolean;
 }) {
   const [error, message] = useState(""),
     [places, results] = useState<Place[]>([]),
     [busy, working] = useState(false);
+  const [center, show] = useState<Place>();
   const address = useRef<HTMLInputElement>(null);
   async function locate(gps: boolean) {
+    show(undefined);
     message("");
     results([]);
     working(true);
@@ -40,7 +45,9 @@ export default function Location({
           message("Enter an area to look up.");
           return;
         }
-        const list = await api<Place[]>("listings/lookup", { address: term });
+        const list = token
+          ? await findPlaces(term)
+          : await api<Place[]>("listings/lookup", { address: term });
         results(list);
         if (!list.length) message("No places found. Try another area.");
       }
@@ -109,6 +116,21 @@ export default function Location({
           </button>
         </>
       )}
+      {center && !value && (
+        <div className="w-100">
+          <small>
+            Tap the map to choose your meetup near {center.label}. The search
+            result itself is not saved.
+          </small>
+          <Mapbox
+            center={center}
+            pick={(point) => {
+              choose({ ...point, label: "Selected meetup" });
+              show(undefined);
+            }}
+          />
+        </div>
+      )}
       {busy && <small role="status">Finding location…</small>}
       {error && <small role="alert">{error}</small>}
       {places.map((p) => (
@@ -117,7 +139,8 @@ export default function Location({
           className="btn btn-light w-100 text-start"
           type="button"
           onClick={() => {
-            choose(p);
+            if (token && meetup) show(p);
+            else choose(p);
             results([]);
           }}
         >
