@@ -30,7 +30,15 @@ test("Mapbox live search, meetup picker and public marker", async ({
   await dialog.getByLabel("Category").fill("Art");
   await dialog.getByLabel("Description").fill("Test");
   await dialog.getByLabel("Area").fill("Islamabad");
+  const lookup = page.waitForResponse(
+    (r) =>
+      new URL(r.url()).pathname === "/api/listings/lookup" &&
+      r.request().method() === "POST",
+  );
   await dialog.getByText("Find area").click();
+  const response = await lookup;
+  expect(response.ok()).toBeTruthy();
+  expect((await response.json())[0].label).toMatch(/Islamabad/i);
   await dialog
     .getByRole("button", { name: /Islamabad/i })
     .first()

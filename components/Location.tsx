@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { LocateFixed, MapPin } from "lucide-react";
-import { Place, findPlaces, token } from "../lib/mapbox";
+import { Place, token } from "../lib/mapbox";
 import Mapbox from "./Mapbox";
 import { api } from "../lib/model";
 
@@ -45,9 +45,7 @@ export default function Location({
           message("Enter an area to look up.");
           return;
         }
-        const list = token
-          ? await findPlaces(term)
-          : await api<Place[]>("listings/lookup", { address: term });
+        const list = await api<Place[]>("listings/lookup", { address: term });
         results(list);
         if (!list.length) message("No places found. Try another area.");
       }
@@ -81,7 +79,7 @@ export default function Location({
         </>
       ) : (
         <>
-          {member && (
+          {member && (!meetup || !!token) && (
             <>
               <input
                 ref={address}
@@ -139,7 +137,7 @@ export default function Location({
           className="btn btn-light w-100 text-start"
           type="button"
           onClick={() => {
-            if (token && meetup) show(p);
+            if (meetup) show(p);
             else choose(p);
             results([]);
           }}

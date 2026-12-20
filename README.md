@@ -24,7 +24,7 @@ Set LOCAL_INTEGRATION to 1 only with a disposable SkillLoop API and database on 
 
 Copy .env.example to .env.local and set NEXT_PUBLIC_MAPBOX_TOKEN to a public Mapbox token. Configure the same variable before building on your host. Restart Next.js or rebuild after changes. Public tokens are visible to browsers. Restrict the token to your allowed site URLs including local development origins. Never supply a secret token.
 
-Listings → Show map loads Mapbox Streets on demand. Numbered markers use only approximate public areas from the current results page. The list and OpenStreetMap area links work without WebGL or a token. Signed-in members can search an area using Mapbox Geocoding v6 for radius or nearest results. In the listing editor, choose an area and click the map to set a meetup or use device location. Temporary geocoding results are never saved as meetup coordinates. When Mapbox is unconfigured the existing backend lookup remains available if configured.
+Listings → Show map loads Mapbox Streets on demand. Numbered markers use only approximate public areas from the current results page. The list and OpenStreetMap area links work without WebGL or a token. Signed-in members can search an area using Mapbox Geocoding v6 for radius or nearest results. In the listing editor, choose an area and click the map to set a meetup or use device location. Temporary geocoding results are never saved as meetup coordinates. The authenticated /api/listings/lookup endpoint requires MAPBOX_ACCESS_TOKEN on the NestJS backend. Only map rendering uses the browser token. If a map is unavailable, choose device location or continue without a meetup.
 
 ## Accounts and profiles
 

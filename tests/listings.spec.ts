@@ -146,11 +146,6 @@ test("real listing draft, publication, private location, owner permissions and d
   await button(page, "Save draft").click();
   await expect(modal.getByRole("alert")).toContainText("three");
   await modal.getByLabel(/Tags/).fill("Camera");
-  const geocode = "https://api.mapbox.com/search/geocode/v6/forward?*";
-  await page.route(geocode, (r) => r.fulfill({ status: 503, json: {} }));
-  await modal.getByLabel("Area").fill("Sample place");
-  await modal.getByText("Find area").click();
-  await expect(modal.getByText(/lookup unavailable/)).toBeVisible();
   await modal.getByText("Use my location").click();
   await expect(modal.getByText("Current location")).toBeVisible();
   await button(page, "Save draft").click();
@@ -170,18 +165,11 @@ test("real listing draft, publication, private location, owner permissions and d
   expect(listing.lat).not.toBeNull();
   expect(listing.lat).not.toBe(33.712345);
   await button(page, "Browse").click();
-  await page.route(geocode, (r) =>
-    r.fulfill({
-      json: {
-        features: [
-          {
-            geometry: { coordinates: [73.11, 33.71] },
-            properties: { full_address: "Nearby town" },
-          },
-        ],
-      },
-    }),
-  );
+  const geocode = "**/api/listings/lookup";
+  await page.route(geocode, (r) => r.fulfill({ status: 503, json: {} }));
+  await page.getByLabel("Area").fill("Sample place");
+  await page.getByText("Find area").click();
+  await expect(page.getByText(/lookup unavailable/)).toBeVisible();
   await page.route("**/api/listings/lookup", (route) =>
     route.fulfill({ json: [{ label: "Nearby town", lat: 33.71, lon: 73.11 }] }),
   );
