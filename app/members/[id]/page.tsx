@@ -1,4 +1,5 @@
 "use client";
+import { Portfolio, Portrait } from "../../../components/Portfolio";
 import { use, useEffect, useState } from "react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { api, initials } from "../../../lib/model";
@@ -49,7 +50,7 @@ export default function Member({
           <section className="card p-4 p-md-5 my-4">
             <div className="d-flex align-items-center gap-3 flex-wrap">
               <span className="avatar fs-4" style={{ width: 68, height: 68 }}>
-                {initials(profile.displayName)}
+                <Portrait id={id} fallback={initials(profile.displayName)} />
               </span>
               <h1 className="mb-0">{profile.displayName}</h1>
               <span className="score fs-6">
@@ -70,6 +71,7 @@ export default function Member({
               </span>
             </div>
           </section>
+          <Portfolio id={id} />
           <h2 className="mb-3">Published listings</h2>
           {!profile.listings.length && <p>No published listings yet.</p>}
           <div className="row g-4">

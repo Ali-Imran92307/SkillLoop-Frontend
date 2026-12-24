@@ -1,5 +1,9 @@
 import { api } from "./model";
 export type Trade = {
+  credit?: boolean;
+  starts_at?: string;
+  confirmed?: boolean;
+  proposed_by?: string;
   id: string;
   sender: string;
   recipient: string;
@@ -46,7 +50,9 @@ export function actions(t: Trade, me: string) {
   if (t.status === "pending")
     return me === t.sender ? ["Withdraw"] : ["Accept", "Decline"];
   return t.status === "accepted"
-    ? ["Complete", "Cancel"]
+    ? t.credit && me !== t.sender
+      ? ["Cancel"]
+      : ["Complete", "Cancel"]
     : t.status === "completed"
       ? ["Vouch"]
       : [];

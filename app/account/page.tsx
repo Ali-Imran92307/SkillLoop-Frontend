@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, FormEvent } from "react";
 import { api, initials } from "../../lib/model";
+import { Portfolio } from "../../components/Portfolio";
 import { Profile, profileFields } from "../../lib/account";
 import { Auth, ProfileFields, useExpiry } from "../../components/Auth";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -136,6 +137,7 @@ export default function Account() {
               </p>
             )}
           </section>
+          <Portfolio id={profile.id} edit />
           <section className="card p-4 mt-4">
             {confirm ? (
               <>

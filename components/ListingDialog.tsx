@@ -1,3 +1,4 @@
+import { Book } from "./Exchange";
 import { useEffect, useRef, useState, FormEvent } from "react";
 import { X } from "lucide-react";
 import { api } from "../lib/model";
@@ -116,6 +117,7 @@ export default function ListingDialog({
             · Trust score {detail.trust} ·{" "}
             {detail.lat == null ? "No location" : "Approximate area available"}
           </p>
+          {!owner && detail.type === "offer" && <Book id={detail.id} />}
           {!owner && detail.type === "want" && (
             <a className="btn btn-primary" href={"/trades?want=" + detail.id}>
               Propose trade

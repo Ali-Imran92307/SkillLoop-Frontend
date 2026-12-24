@@ -1,4 +1,5 @@
 "use client";
+import { Schedule, Calendar, Review } from "../../components/Exchange";
 import { useState, useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRightLeft, Bell, Plus, RefreshCw } from "lucide-react";
 import { Auth, useExpiry } from "../../components/Auth";
@@ -326,6 +327,7 @@ function Inbox({ me }: { me: string }) {
           </button>
         ))}
       </div>
+      {trades && <Calendar trades={trades} open={open} />}
       {!trades ? (
         !error && <p role="status">Loading exchanges…</p>
       ) : !list.length ? (
@@ -375,7 +377,11 @@ function Inbox({ me }: { me: string }) {
                 <div className="row align-items-center g-2">
                   <div className="col-5">
                     <small>
-                      {current.sender === me ? "Your offer" : "Their offer"}
+                      {current.credit
+                        ? "Skill session"
+                        : current.sender === me
+                          ? "Your offer"
+                          : "Their offer"}
                     </small>
                     <h2 className="fs-5">{current.offer_title}</h2>
                   </div>
@@ -384,18 +390,32 @@ function Inbox({ me }: { me: string }) {
                   </div>
                   <div className="col-5">
                     <small>
-                      {current.sender === me ? "Their request" : "Your request"}
+                      {current.credit
+                        ? me === current.sender
+                          ? "You pay"
+                          : "You earn"
+                        : current.sender === me
+                          ? "Their request"
+                          : "Your request"}
                     </small>
                     <h2 className="fs-5">{current.want_title}</h2>
                   </div>
                 </div>
                 {current.note && <p className="mt-3">{current.note}</p>}
-                {current.recipient === me && current.status === "pending" && (
-                  <small className="mt-3">
-                    Accepting shares your request’s exact meetup with this
-                    partner until the trade ends.
+                {current.credit && (
+                  <small className="mt-2">
+                    The learner confirms completion to release the reserved
+                    credit.
                   </small>
                 )}
+                {!current.credit &&
+                  current.recipient === me &&
+                  current.status === "pending" && (
+                    <small className="mt-3">
+                      Accepting shares your request’s exact meetup with this
+                      partner until the trade ends.
+                    </small>
+                  )}
                 <div className="d-flex flex-wrap gap-2 mt-3">
                   {actions(current, me).map((a, i) => (
                     <button
@@ -410,6 +430,17 @@ function Inbox({ me }: { me: string }) {
                     </button>
                   ))}
                 </div>
+                {current.status === "accepted" && (
+                  <Schedule
+                    key={"schedule-" + current.id}
+                    trade={current}
+                    me={me}
+                    updated={sync}
+                  />
+                )}
+                {current.status === "completed" && (
+                  <Review key={"review-" + current.id} id={current.id} />
+                )}
                 {["accepted", "completed", "cancelled"].includes(
                   current.status,
                 ) && (

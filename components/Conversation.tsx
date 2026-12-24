@@ -48,7 +48,7 @@ export default function Conversation({
   useEffect(() => {
     point(undefined);
     placeFail("");
-    if (!active || !online) return;
+    if (!active || !online || trade.credit) return;
     const c = new AbortController();
     api<Point>(
       "listings/" + trade.want_id + "/meetup/" + trade.id,
@@ -83,7 +83,7 @@ export default function Conversation({
   }
   return (
     <section className="mt-3">
-      {active && online && (
+      {active && online && !trade.credit && (
         <p className="rounded-3 bg-light p-2">
           <MapPin size={16} />{" "}
           {location

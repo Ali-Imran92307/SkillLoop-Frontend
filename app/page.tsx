@@ -9,9 +9,10 @@ import {
   ArrowLeftRight,
   ShieldCheck,
   MapPin,
+  Map as MapIcon,
   Menu,
   X,
-  Sparkles,
+  ArrowUpRight,
 } from "lucide-react";
 import {
   api,
@@ -25,6 +26,9 @@ import {
 import { load } from "../lib/data";
 import { Network, Stats } from "../components/Trust";
 import { TradeLink } from "../components/TradeLink";
+import { Hub, Suggestions } from "../components/Hub";
+import { Portrait } from "../components/Portfolio";
+import SkillMap from "../components/SkillMap";
 import Listings from "../components/Listings";
 import { useExpiry } from "../components/Auth";
 import { Dialog } from "../components/Dialog";
@@ -101,7 +105,7 @@ export default function Page() {
     </main>
   );
 }
-const tabs = ["Dashboard", "Matches", "Trust network", "Listings"];
+const tabs = ["Dashboard", "Matches", "Trust network", "Listings", "Map"];
 function Workspace({
   expired,
   initial,
@@ -167,19 +171,25 @@ function Workspace({
           </button>
           <div className={"navbar-collapse collapse " + (menu ? "show" : "")}>
             <div className="navbar-nav mx-auto">
-              {[LayoutDashboard, Layers, Graph, Compass].map((Icon, i) => (
-                <button
-                  key={i}
-                  aria-current={tab === i ? "page" : undefined}
-                  onClick={() => go(i)}
-                >
-                  <Icon size={18} />
-                  {tabs[i]}
-                </button>
-              ))}
+              {[LayoutDashboard, Layers, Graph, Compass, MapIcon].map(
+                (Icon, i) => (
+                  <button
+                    key={i}
+                    aria-current={tab === i ? "page" : undefined}
+                    onClick={() => go(i)}
+                  >
+                    <Icon size={18} />
+                    {tabs[i]}
+                  </button>
+                ),
+              )}
             </div>
             <div className="d-flex align-items-center gap-3">
-              {demo ? <small>Demo</small> : <TradeLink />}
+              {demo ? (
+                <small className="demo-label">Demo</small>
+              ) : (
+                <TradeLink />
+              )}
               <button
                 className="btn btn-sm btn-outline-primary"
                 onClick={() => (demo ? setModal("login") : logout())}
@@ -195,7 +205,7 @@ function Workspace({
                   className="avatar text-decoration-none"
                   href="/account"
                 >
-                  {initials(me.displayName)}
+                  <Portrait id={me.id} fallback={initials(me.displayName)} />
                 </a>
               )}
             </div>
@@ -205,19 +215,29 @@ function Workspace({
       <main className="container">
         {!tab && (
           <>
-            <h1>
-              Welcome back, {me.displayName.split(" ")[0]}{" "}
-              <Sparkles color="#e7a01e" fill="#ffc85c" size={30} />
-            </h1>
-            <p className="subtitle">
-              {demo
-                ? "Explore a sample dashboard. Sign in to see your own matches."
-                : "Here’s your skill exchange activity and your latest matches."}
-            </p>
+            <div className="greeting">
+              <div>
+                <h1>Welcome back, {me.displayName.split(" ")[0]}</h1>
+                <p className="subtitle">
+                  {demo
+                    ? "Explore a sample dashboard. Sign in to see your own matches."
+                    : "Here’s your skill exchange activity and your latest matches."}
+                </p>
+              </div>
+              <button
+                className="btn btn-primary discover"
+                onClick={() => go(3)}
+              >
+                Explore skills <ArrowUpRight size={18} />
+              </button>
+            </div>
             <Stats trust={data.trust} open={() => go(2)} />
+            {!demo && <Hub me={me.id} matches={() => go(1)} />}
           </>
         )}
-        {tab === 3 ? (
+        {tab === 4 ? (
+          <SkillMap data={data} changed={() => markDirty(true)} />
+        ) : tab === 3 ? (
           <Listings
             data={data}
             signIn={() => setModal("login")}
@@ -230,6 +250,7 @@ function Workspace({
             {tab === 1 ? (
               <>
                 <h1>Matches</h1>
+                {!demo && <Suggestions />}
                 <div className="d-flex gap-2 flex-wrap my-4">
                   <input
                     type="search"
@@ -286,13 +307,24 @@ function Workspace({
                 const name = label(names, m.partner);
                 return (
                   <article key={m.partner} className="col-md-6 col-lg-4">
-                    <div className="card overflow-hidden h-100">
+                    <div className="card overflow-hidden h-100 match-card">
                       <Illustration title={m.listingTitle} />
                       <div className="card-body d-flex flex-column">
+                        <div className="match-meta">
+                          <small>
+                            <MapPin size={14} />{" "}
+                            {m.distanceKm !== null ? "Approx. " : ""}
+                            {distance(m.distanceKm)}
+                          </small>
+                          {m.reciprocal && (
+                            <span>
+                              <ArrowLeftRight size={13} /> Reciprocal
+                            </span>
+                          )}
+                        </div>
                         <h3>{m.listingTitle}</h3>
                         <div className="exchange">
-                          <ArrowLeftRight size={16} /> You offer{" "}
-                          <b>{m.bestOfferTitle}</b>
+                          You offer <b>{m.bestOfferTitle}</b>
                         </div>
                         <button
                           className="person"
@@ -312,17 +344,12 @@ function Workspace({
                             View profile
                           </a>
                         )}
-                        <small className="mb-3">
-                          <MapPin size={15} />{" "}
-                          {m.distanceKm !== null ? "Approx. " : ""}
-                          {distance(m.distanceKm)}
-                        </small>
                         {m.proposal ? (
                           <button
-                            className="btn btn-primary mt-auto"
+                            className="btn btn-primary mt-auto proposal"
                             onClick={() => setModal(m)}
                           >
-                            Propose trade
+                            Propose trade <ArrowRight size={16} />
                           </button>
                         ) : (
                           <small>

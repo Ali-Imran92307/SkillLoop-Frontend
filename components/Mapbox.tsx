@@ -4,7 +4,7 @@ import { token } from "../lib/mapbox";
 import type { Pin, Point } from "../lib/listings";
 
 type Props =
-  | { pins: Pin[]; open: (id: string) => void }
+  | { pins: Pin[]; areas?: boolean; open: (id: string) => void }
   | { center: Point; pick: (point: Point) => void };
 
 export default function Mapbox(props: Props) {
@@ -12,6 +12,7 @@ export default function Mapbox(props: Props) {
   const [failed, fail] = useState(false);
   const actions = useRef(props);
   const pins = "pins" in props ? props.pins : undefined;
+  const areas = "areas" in props && props.areas;
   const center = "center" in props ? props.center : undefined;
   useEffect(() => {
     actions.current = props;
@@ -52,7 +53,10 @@ export default function Mapbox(props: Props) {
             "avatar bg-primary text-white border border-2 border-white shadow";
           el.textContent = String(i + 1);
           el.title = title;
-          el.setAttribute("aria-label", "Open listing " + title);
+          el.setAttribute(
+            "aria-label",
+            areas ? title : "Open listing " + title,
+          );
           el.onclick = () => {
             const current = actions.current;
             if ("open" in current) current.open(id);
@@ -78,21 +82,23 @@ export default function Mapbox(props: Props) {
       disposed = true;
       map?.remove();
     };
-  }, [pins, center]);
+  }, [pins, center, areas]);
   return (
     <div className="w-100">
       <div
         ref={root}
         className="rounded-3 overflow-hidden"
         hidden={failed}
-        style={{ height: center ? 240 : 340 }}
+        style={{
+          height: center ? 240 : areas ? "clamp(320px, 60vh, 680px)" : 340,
+        }}
       />
       {failed && (
         <small role="status">
           Interactive map unavailable.{" "}
           {center
             ? "Use your current location or try again."
-            : "Use the area links below."}
+            : "Use the listings below."}
         </small>
       )}
     </div>

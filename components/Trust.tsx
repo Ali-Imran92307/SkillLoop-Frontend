@@ -1,3 +1,4 @@
+import TrustSpace from "./TrustSpace";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -21,7 +22,7 @@ export function Stats({ trust: t, open }: { trust: Trust; open?: () => void }) {
               cx="55"
               cy="55"
               r="49"
-              stroke="#77f1c8"
+              stroke="#c2f899"
               strokeLinecap="round"
               pathLength="100"
               strokeDasharray={t.score + " 100"}
@@ -143,6 +144,7 @@ export function Network({
       ) : (
         <>
           <Stats trust={t} />
+          {!data.demo && <TrustSpace me={data.me.id} choose={change} />}
           <div className="row g-4 mt-2">
             <div className="col-lg-8">
               <section className="card p-4">

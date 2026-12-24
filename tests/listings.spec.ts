@@ -209,3 +209,39 @@ test("real listing draft, publication, private location, owner permissions and d
   await expect(page.getByText("Listing deleted.")).toBeVisible();
   expect(await search()).toEqual([]);
 });
+
+test("Map tab groups shared areas across pages and filters requests on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const rows = Array.from({ length: 100 }, (_, i) => ({
+    ...example,
+    id: randomUUID(),
+    title: "Offer " + i,
+  }));
+  const request = {
+    ...example,
+    id: randomUUID(),
+    type: "want",
+    title: "Learn portraits",
+    lat: 33.8,
+  };
+  await page.route("**/api/listings?*", (route) => {
+    const offset = new URL(route.request().url()).searchParams.get("offset");
+    return route.fulfill({
+      json:
+        offset === "0" ? rows : [request, { ...example, lat: null, lon: null }],
+    });
+  });
+  await page.route("**/api/listings/" + request.id, (route) =>
+    route.fulfill({ json: request }),
+  );
+  await page.goto("/");
+  await page.getByLabel("Toggle navigation").click();
+  await button(page, "Map").click();
+  await expect(page.getByText("101 listings in 2 areas")).toBeVisible();
+  await page.getByLabel("Listing type").selectOption("want");
+  await expect(page.getByText("1 listing in 1 area")).toBeVisible();
+  await page.getByText(request.title, { exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText(request.title);
+});

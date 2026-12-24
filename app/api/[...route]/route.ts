@@ -28,9 +28,25 @@ async function handle(req: NextRequest, ctx: Context) {
   const login = req.method === "POST" && route === "login";
   const register = req.method === "POST" && route === "register";
   const profile = read && /^users\/[a-f0-9-]{36}$/i.test(route);
+  const community = read
+    ? /^community\/(home|graph|admin|suggestions|(profile|review)\/[a-f0-9-]{36})$/i.test(
+        route,
+      )
+    : req.method === "POST" &&
+      /^community\/(profile|(admin|review|schedule|book|report)\/[a-f0-9-]{36})$/i.test(
+        route,
+      );
   const browse = read && (route === "listings" || route === "listings/pins");
   const item = /^listings\/[a-f0-9-]{36}$/i.test(route);
-  if (!login && !register && !profile && !token && !browse && !(read && item))
+  if (
+    !login &&
+    !register &&
+    !profile &&
+    !token &&
+    !(read && community && route.startsWith("community/profile/")) &&
+    !browse &&
+    !(read && item)
+  )
     return fail("Sign in again to continue.", 401);
   const base = (
     process.env.SKILLLOOP_API_URL || "http://127.0.0.1:3000/api"
@@ -59,7 +75,8 @@ async function handle(req: NextRequest, ctx: Context) {
         : login ||
           register ||
           ["trades", "listings", "listings/lookup"].includes(route);
-  if (!allowed && !tradeRead && !tradeWrite) return fail("Unknown route", 404);
+  if (!community && !allowed && !tradeRead && !tradeWrite)
+    return fail("Unknown route", 404);
   try {
     let target = login || register ? "auth/" + route : route;
     let expiresAt: number | undefined;
@@ -108,6 +125,19 @@ async function handle(req: NextRequest, ctx: Context) {
     );
     if (!upstream.ok) {
       const status = upstream.status;
+      if (community && status !== 401) {
+        const msg = (await upstream.json().catch(() => null))?.message;
+        return fail(
+          status === 403
+            ? "You do not have permission for this action."
+            : status === 503
+              ? "Graph unavailable. Check Neo4j and try again."
+              : status === 409 && typeof msg === "string"
+                ? msg
+                : "Check the details and try again.",
+          status,
+        );
+      }
       const res = fail(
         status === 404 && route.includes("/meetup/")
           ? "No meetup shared."
