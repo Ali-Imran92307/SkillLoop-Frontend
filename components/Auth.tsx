@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useState, useEffect } from "react";
+import { Providers } from "./Extras";
 import { X } from "lucide-react";
 import { api, authEvents } from "../lib/model";
 import { credentials, profileFields, Profile } from "../lib/account";
@@ -163,6 +164,12 @@ export function Auth({
         >
           {register ? "Already a member? Sign in" : "Create an account"}
         </button>
+        {!register && (
+          <a href="/access#forgot" className="text-center">
+            Forgot password?
+          </a>
+        )}
+        <Providers />
       </fieldset>
     </form>
   );

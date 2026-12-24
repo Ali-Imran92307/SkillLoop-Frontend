@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, FormEvent } from "react";
 import { api } from "../lib/model";
 import { Trade, Message, merge, replay } from "../lib/trades";
-import { Send, MapPin } from "lucide-react";
+import { Send, MapPin, Paperclip } from "lucide-react";
 import { Point } from "../lib/listings";
 
 export default function Conversation({
@@ -66,6 +66,34 @@ export default function Conversation({
   useEffect(() => {
     if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [messages.length]);
+  async function upload(file: File) {
+    if (
+      !file.size ||
+      file.size > 5242880 ||
+      !/[.](pdf|png|jpe?g|txt)$/i.test(file.name)
+    ) {
+      fail("Choose a PNG, JPG, PDF or text file up to 5 MB.");
+      return;
+    }
+    const data = new FormData();
+    data.set("file", file);
+    work(true);
+    fail("");
+    try {
+      const res = await fetch("/api/trades/" + trade.id + "/files", {
+        method: "POST",
+        body: data,
+      });
+      if (!res.ok)
+        throw Error("Upload failed. Check the file type and trade status.");
+      const message = await res.json();
+      store((old) => merge(old, [message]));
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      work(false);
+    }
+  }
   async function send(e: FormEvent) {
     e.preventDefault();
     if (!active || busy || !body.trim()) return;
@@ -111,7 +139,26 @@ export default function Conversation({
             }
             style={{ maxWidth: "88%", whiteSpace: "pre-wrap" }}
           >
-            <div>{m.body}</div>
+            {m.attachment ? (
+              <a
+                className="d-block text-reset"
+                download={m.attachment.name}
+                href={"/api/trades/" + trade.id + "/files/" + m.id}
+              >
+                {m.attachment.type.startsWith("image/") && (
+                  <img
+                    loading="lazy"
+                    src={"/api/trades/" + trade.id + "/files/" + m.id}
+                    alt="Shared image"
+                    className="d-block img-fluid rounded mb-1"
+                    style={{ maxHeight: 180 }}
+                  />
+                )}
+                {m.attachment.name} · {Math.ceil(m.attachment.size / 1024)} KB
+              </a>
+            ) : (
+              <div>{m.body}</div>
+            )}
             <time className="small opacity-75" dateTime={m.created_at}>
               {new Date(m.created_at).toLocaleTimeString([], {
                 hour: "2-digit",
@@ -123,6 +170,24 @@ export default function Conversation({
       </div>
       {active ? (
         <form className="d-flex mt-2 gap-2" onSubmit={send}>
+          <label
+            className="btn btn-outline-primary px-2 align-content-center"
+            title="Attach JPG, PNG, PDF or text up to 5 MB"
+          >
+            <Paperclip size={18} />
+            <input
+              type="file"
+              className="visually-hidden"
+              aria-label="Attach file"
+              disabled={busy}
+              accept=".jpg,.jpeg,.png,.pdf,.txt"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void upload(file);
+              }}
+            />
+          </label>
           <input
             className="form-control"
             aria-label="Message"

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, Data } from "../lib/model";
 import type { Listing } from "../lib/listings";
+import { Skeleton } from "./Extras";
 import { token } from "../lib/mapbox";
 import Mapbox from "./Mapbox";
 import ListingDialog from "./ListingDialog";
@@ -109,7 +110,7 @@ export default function SkillMap({
           </button>
         </p>
       ) : !rows ? (
-        <p role="status">Loading skill map…</p>
+        <Skeleton title="Loading skill map…" />
       ) : !total ? (
         <p role="status">No listings with a location to show.</p>
       ) : (

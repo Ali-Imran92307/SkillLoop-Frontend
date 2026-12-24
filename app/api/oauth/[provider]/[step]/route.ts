@@ -1,0 +1,96 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createHash, randomBytes } from "node:crypto";
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ provider: string; step: string }> },
+) {
+  const { provider, step } = await params;
+  const base = (
+    process.env.SKILLLOOP_API_URL || "http://127.0.0.1:3000/api"
+  ).replace(/\/$/, "");
+  const cookie = "skillloop_oauth_" + provider;
+  const options = {
+    httpOnly: true,
+    secure: req.nextUrl.protocol === "https:",
+    sameSite: "lax" as const,
+    path: "/",
+  };
+  const redirect = (path: string) => {
+    const r = NextResponse.redirect(new URL(path, req.nextUrl.origin));
+    r.headers.set("Cache-Control", "no-store");
+    r.headers.set("Referrer-Policy", "no-referrer");
+    r.cookies.delete(cookie);
+    return r;
+  };
+  if (!["github", "google"].includes(provider))
+    return new NextResponse(null, { status: 404 });
+  try {
+    if (step === "start") {
+      const data = await (
+        await fetch(base + "/auth/options", { cache: "no-store" })
+      ).json();
+      const info = data.providers.find(
+        (x: { provider: string }) => x.provider === provider,
+      );
+      if (!info || new URL(info.callback).origin !== req.nextUrl.origin)
+        return redirect("/account?oauth=setup");
+      const google = provider === "google";
+      const state = randomBytes(32).toString("hex"),
+        verifier = randomBytes(48).toString("base64url");
+      const query = new URLSearchParams({
+        client_id: info.id,
+        redirect_uri: info.callback,
+        response_type: "code",
+        scope: google ? "openid email profile" : "read:user user:email",
+        state,
+        code_challenge_method: "S256",
+        code_challenge: createHash("sha256")
+          .update(verifier)
+          .digest("base64url"),
+      });
+      const res = NextResponse.redirect(
+        (google
+          ? "https://accounts.google.com/o/oauth2/v2/auth?"
+          : "https://github.com/login/oauth/authorize?") + query,
+      );
+      res.headers.set("Cache-Control", "no-store");
+      res.cookies.set(cookie, state + "." + verifier, {
+        ...options,
+        maxAge: 600,
+      });
+      return res;
+    }
+    const [state, verifier] = (req.cookies.get(cookie)?.value || "").split(".");
+    const code = req.nextUrl.searchParams.get("code");
+    if (
+      step !== "callback" ||
+      !code ||
+      !state ||
+      !verifier ||
+      state !== req.nextUrl.searchParams.get("state")
+    )
+      return redirect("/account?oauth=failed");
+    const result = await fetch(base + "/auth/oauth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider, code, verifier }),
+      redirect: "error",
+      cache: "no-store",
+    });
+    if (!result.ok)
+      return redirect(
+        result.status === 409
+          ? "/account?oauth=existing"
+          : "/account?oauth=failed",
+      );
+    const data = await result.json();
+    const res = redirect("/");
+    res.cookies.set("skillloop_session", data.accessToken, {
+      ...options,
+      maxAge: data.expiresIn,
+    });
+    return res;
+  } catch {
+    return redirect("/account?oauth=failed");
+  }
+}

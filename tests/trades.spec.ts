@@ -157,6 +157,35 @@ test("participant permissions, live chat, offline replay, read status, closure a
     await expect(b.getByText("Missed message")).toHaveCount(1);
     await expect(b.getByText("First live message")).toHaveCount(1);
     await expect(button(b, "Notifications 2")).toBeVisible();
+    const file = {
+      name: "lesson.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Private lesson notes"),
+    };
+    await a.getByLabel("Attach file").setInputFiles(file);
+    const link = b.getByRole("link", { name: /lesson.txt/ });
+    await expect(link).toBeVisible();
+    const url = (await link.getAttribute("href"))!;
+    expect(await (await b.request.get(url)).text()).toBe(
+      "Private lesson notes",
+    );
+    expect((await outsider.request.get(url)).status()).toBe(404);
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+      "base64",
+    );
+    await b
+      .getByLabel("Attach file")
+      .setInputFiles({ name: "test.png", mimeType: "image/png", buffer: png });
+    await expect(a.getByAltText("Shared image")).toBeVisible();
+    expect(
+      (
+        await a.request.post(path + "/files", {
+          headers,
+          multipart: { file: { ...file, name: "fake.png" } },
+        })
+      ).status(),
+    ).toBe(400);
     await button(a, "Complete").click();
     for (const p of [a, b]) {
       await button(p, "Past").click();
@@ -179,6 +208,12 @@ test("participant permissions, live chat, offline replay, read status, closure a
       ).status(),
     ).toBe(409);
     expect((await b.request.get(place)).status()).toBe(404);
+    expect(
+      (
+        await b.request.post(path + "/files", { headers, multipart: { file } })
+      ).status(),
+    ).toBe(409);
+    expect((await b.request.get(url)).status()).toBe(200);
     expect(
       (
         await outsider.request.post(path + "/vouch", { headers, data: {} })

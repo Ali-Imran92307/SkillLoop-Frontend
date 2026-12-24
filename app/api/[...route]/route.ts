@@ -25,6 +25,19 @@ async function handle(req: NextRequest, ctx: Context) {
     res.cookies.delete(cookie);
     return res;
   }
+  const publicAccess = read
+    ? route === "auth/options"
+    : req.method === "POST" && ["auth/forgot", "auth/finish"].includes(route);
+  const extra =
+    publicAccess ||
+    (read && ["saved", "auth/status"].includes(route)) ||
+    (req.method === "POST" && route === "auth/resend") ||
+    (["POST", "DELETE"].includes(req.method) &&
+      /^saved\/[a-f0-9-]{36}$/.test(route));
+  const upload =
+    req.method === "POST" && /^trades\/[a-f0-9-]{36}\/files$/.test(route);
+  const download =
+    read && /^trades\/[a-f0-9-]{36}\/files\/\d{1,19}$/.test(route);
   const login = req.method === "POST" && route === "login";
   const register = req.method === "POST" && route === "register";
   const profile = read && /^users\/[a-f0-9-]{36}$/i.test(route);
@@ -39,6 +52,7 @@ async function handle(req: NextRequest, ctx: Context) {
   const browse = read && (route === "listings" || route === "listings/pins");
   const item = /^listings\/[a-f0-9-]{36}$/i.test(route);
   if (
+    !publicAccess &&
     !login &&
     !register &&
     !profile &&
@@ -75,7 +89,15 @@ async function handle(req: NextRequest, ctx: Context) {
         : login ||
           register ||
           ["trades", "listings", "listings/lookup"].includes(route);
-  if (!community && !allowed && !tradeRead && !tradeWrite)
+  if (
+    !extra &&
+    !upload &&
+    !download &&
+    !community &&
+    !allowed &&
+    !tradeRead &&
+    !tradeWrite
+  )
     return fail("Unknown route", 404);
   try {
     let target = login || register ? "auth/" + route : route;
@@ -102,6 +124,13 @@ async function handle(req: NextRequest, ctx: Context) {
       }
       target = "trust/" + sub;
     }
+    if (
+      upload &&
+      (!req.headers.get("content-type")?.startsWith("multipart/form-data;") ||
+        !req.headers.get("content-length") ||
+        Number(req.headers.get("content-length")) > 5246976)
+    )
+      return fail("Use a file up to 5 MB.", 413);
     const upstream = await fetch(
       base + "/" + target + (browse || tradeRead ? req.nextUrl.search : ""),
       {
@@ -110,7 +139,9 @@ async function handle(req: NextRequest, ctx: Context) {
         cache: "no-store",
         signal: AbortSignal.timeout(10000),
         headers: {
-          "content-type": "application/json",
+          "content-type": upload
+            ? req.headers.get("content-type")!
+            : "application/json",
           ...(!login && !register && token
             ? { Authorization: "Bearer " + token }
             : {}),
@@ -120,9 +151,24 @@ async function handle(req: NextRequest, ctx: Context) {
           req.method === "DELETE" ||
           (tradeWrite && req.method === "PATCH")
             ? undefined
-            : await req.text(),
+            : upload
+              ? await req.arrayBuffer()
+              : await req.text(),
       },
     );
+    if (download && upstream.ok) {
+      return new NextResponse(upstream.body, {
+        headers: {
+          "Content-Type":
+            upstream.headers.get("content-type") || "application/octet-stream",
+          "Content-Disposition":
+            upstream.headers.get("content-disposition") || "attachment",
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "sandbox",
+        },
+      });
+    }
     if (!upstream.ok) {
       const status = upstream.status;
       if (community && status !== 401) {

@@ -47,6 +47,16 @@ test("Interests to a credit lesson, calendar, feedback and awards", async ({
     await a.goto("/");
     await a.getByRole("button", { name: "AI matches" }).click();
     await a.locator(".suggestions").getByText(title).click();
+    await a.getByText("Save listing", { exact: true }).click();
+    await expect(a.getByText("Remove from saved")).toBeVisible();
+    await a.reload();
+    await a.getByRole("button", { name: "Listings", exact: true }).click();
+    await a.getByRole("button", { name: "Saved", exact: true }).click();
+    await expect(a.getByText(title, { exact: true })).toBeVisible();
+    expect(await (await b.request.get("/api/saved")).json()).toEqual([]);
+    await a.getByText("View details").click();
+    await a.getByText("Remove from saved").click();
+    await expect(a.getByText("Save listing", { exact: true })).toBeVisible();
     await a.getByText("Book for 1 credit").click();
     await expect(a.getByText(/Request sent/)).toBeVisible();
     await b.goto("/trades");

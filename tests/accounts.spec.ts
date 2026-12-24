@@ -40,6 +40,9 @@ test("a protected request returning 401 clears the settings form and prompts for
   await page.route("**/api/session", (r) =>
     r.fulfill({ json: { id, expiresAt: Date.now() + 60000 } }),
   );
+  await page.route("**/api/auth/status", (r) =>
+    r.fulfill({ json: { verified: true, email: "expired@example.org" } }),
+  );
   await page.route("**/api/users/" + id, (r) =>
     r.fulfill({
       json: { id, displayName: "Expired user", bio: "Existing bio" },

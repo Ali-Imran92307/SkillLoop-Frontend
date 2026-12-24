@@ -737,3 +737,197 @@ summary {
     min-height: 225px;
   }
 }
+
+.theme-switch {
+  display: grid;
+  place-items: center;
+  background: #e7f0eb;
+  color: #075548;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.navbar .theme-switch {
+  order: 4;
+  margin-left: 12px;
+}
+.theme-corner {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 10;
+  box-shadow: 0 3px 14px #081b221c;
+  border-radius: 50%;
+}
+body:has(.navbar) .theme-corner {
+  display: none;
+}
+@media (max-width: 991px) {
+  .navbar .theme-switch {
+    order: 0;
+    margin-left: auto;
+    margin-right: 8px;
+  }
+}
+@media (min-width: 992px) and (max-width: 1100px) {
+  .navbar-nav button {
+    padding: 0 5px;
+    font-size: 0.81rem;
+  }
+}
+.skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 15px 0;
+}
+.skeleton > div {
+  height: 210px;
+  border-radius: 18px;
+  background: linear-gradient(
+    100deg,
+    #829b941c 30%,
+    #8cafaa40 50%,
+    #829b941c 70%
+  );
+  background-size: 250% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+.skeleton > div:first-child {
+  grid-column: 1/-1;
+  height: 140px;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -70% 0;
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main > section,
+  main > .row,
+  dialog[open],
+  .match-card {
+    animation: enter 0.22s ease-out;
+  }
+  body,
+  .card,
+  .navbar-nav button,
+  .form-control,
+  .form-select {
+    transition:
+      background-color 0.22s,
+      color 0.15s,
+      border-color 0.2s,
+      box-shadow 0.2s,
+      transform 0.2s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton > div {
+    animation: none;
+  }
+}
+[data-bs-theme="dark"] body {
+  --ink: #e8f4f1;
+  --brand: #8de5c6;
+  --bs-body-color: var(--ink);
+  --bs-body-bg: #122523;
+  --bs-border-color: #35504b;
+  --bs-secondary-color: #acc5be;
+  --bs-link-color-rgb: 147, 232, 207;
+  --bs-primary-rgb: 26, 119, 99;
+  --bs-link-hover-color-rgb: 185, 248, 227;
+  background: #0b1919;
+  color-scheme: dark;
+}
+[data-bs-theme="dark"]
+  :is(.card, dialog, header.bg-white, .bg-light, .form-control, .form-select) {
+  background-color: #142826 !important;
+  color: #e8f4f1;
+  border-color: #2b4541;
+}
+[data-bs-theme="dark"] :is(.btn-primary, .btn-dark, .month button:enabled) {
+  background: #136d5a;
+  border-color: #23876f;
+  color: #fff;
+}
+[data-bs-theme="dark"] .btn-primary:hover {
+  background: #198269;
+}
+[data-bs-theme="dark"] :is(.btn-outline-primary, .btn-outline-secondary) {
+  border-color: #46776b;
+  color: #afe9d7;
+}
+[data-bs-theme="dark"]
+  :is(
+    .navbar-nav button,
+    .tools button,
+    .tools a,
+    .exchange b,
+    summary,
+    .person,
+    .link-primary,
+    .section-title button
+  ) {
+  color: #9fecd4 !important;
+}
+[data-bs-theme="dark"]
+  :is(small, .subtitle, .exchange, .month button:disabled) {
+  color: #b0c9c3;
+  border-color: #294741;
+}
+[data-bs-theme="dark"]
+  :is(
+    .theme-switch,
+    .navbar-nav button:hover,
+    .navbar-nav button[aria-current],
+    .tools button:hover,
+    .tools a:hover,
+    .tools button[aria-expanded="true"],
+    .graph b,
+    .graph strong,
+    #area-list section button:hover,
+    .btn-light,
+    .achievement.earned
+  ) {
+  background: #204b41;
+  color: #bef7d5;
+}
+[data-bs-theme="dark"] :is(.inset, .achievement, .graph:not(:empty)) {
+  background: #193431;
+  color: #dbeee6;
+  border-color: #34524e;
+}
+[data-bs-theme="dark"] .graph :is(b, strong) {
+  color: #c9fae8;
+}
+[data-bs-theme="dark"] .demo-label {
+  color: #35554f;
+}
+[data-bs-theme="dark"] .score {
+  background: #19483e;
+  color: #adf2d7;
+}
+[data-bs-theme="dark"] .tools :is(button, a):hover {
+  background: #235247;
+}
+[data-bs-theme="dark"] .mapboxgl-ctrl {
+  color: #142826;
+}
+label:has(input.visually-hidden:focus-visible) {
+  outline: 2px solid var(--brand);
+}

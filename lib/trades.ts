@@ -22,6 +22,7 @@ export type Trade = {
   updated_at: string;
 };
 export type Message = {
+  attachment?: { type: string; name: string; size: number } | null;
   id: string;
   trade_id: string;
   sender: string;

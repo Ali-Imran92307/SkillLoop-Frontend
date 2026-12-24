@@ -28,6 +28,7 @@ import { Network, Stats } from "../components/Trust";
 import { TradeLink } from "../components/TradeLink";
 import { Hub, Suggestions } from "../components/Hub";
 import { Portrait } from "../components/Portfolio";
+import { Skeleton, Theme } from "../components/Extras";
 import SkillMap from "../components/SkillMap";
 import Listings from "../components/Listings";
 import { useExpiry } from "../components/Auth";
@@ -100,7 +101,7 @@ export default function Page() {
           </button>
         </div>
       ) : (
-        <p role="status">Loading SkillLoop…</p>
+        <Skeleton title="Loading SkillLoop…" />
       )}
     </main>
   );
@@ -161,6 +162,7 @@ function Workspace({
             <img width={38} height={38} alt="" src="/icon.svg" />
             SkillLoop
           </button>
+          <Theme />
           <button
             className="navbar-toggler"
             aria-label="Toggle navigation"

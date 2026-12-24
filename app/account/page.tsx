@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, FormEvent } from "react";
 import { api, initials } from "../../lib/model";
+import { Verification, Skeleton } from "../../components/Extras";
 import { Portfolio } from "../../components/Portfolio";
 import { Profile, profileFields } from "../../lib/account";
 import { Auth, ProfileFields, useExpiry } from "../../components/Auth";
@@ -96,7 +97,7 @@ export default function Account() {
       <h1 className="mt-4 mb-4">Account settings</h1>
       {profile === undefined ? (
         !error ? (
-          <p role="status">Loading account…</p>
+          <Skeleton title="Loading account…" />
         ) : (
           <button
             className="btn btn-outline-primary"
@@ -111,6 +112,7 @@ export default function Account() {
         </section>
       ) : (
         <>
+          <Verification />
           <section className="card p-4 gap-4">
             <div className="d-flex gap-3 align-items-center flex-wrap">
               <span className="avatar">{initials(profile.displayName)}</span>

@@ -9,6 +9,7 @@ import {
   query,
   visiblePins,
 } from "../lib/listings";
+import { Skeleton } from "./Extras";
 import ListingDialog from "./ListingDialog";
 import ListingMap from "./ListingMap";
 import Location from "./Location";
@@ -23,6 +24,7 @@ export default function Listings({
   signIn: () => void;
   changed: () => void;
 }) {
+  const [favorites, favorite] = useState(false);
   const [mine, setMine] = useState(false),
     [map, setMap] = useState(false),
     [page, setPage] = useState(0);
@@ -45,7 +47,7 @@ export default function Listings({
     show(undefined);
     fail("");
     api<Listing[]>(
-      mine ? "listings/mine" : "listings" + search,
+      favorites ? "saved" : mine ? "listings/mine" : "listings" + search,
       undefined,
       c.signal,
     )
@@ -56,7 +58,7 @@ export default function Listings({
         if (!c.signal.aborted) fail(e.message);
       });
     return () => c.abort();
-  }, [search, mine, retry]);
+  }, [search, mine, retry, favorites]);
   useEffect(() => {
     mark(undefined);
     mapFail(false);
@@ -93,6 +95,7 @@ export default function Listings({
   function switchView(own: boolean) {
     reset();
     setMine(own);
+    favorite(false);
     setMap(false);
   }
   function saved(msg: string) {
@@ -102,7 +105,7 @@ export default function Listings({
     refresh((n) => n + 1);
     changed();
   }
-  const items = mine ? rows : rows?.slice(0, pageSize);
+  const items = mine || favorites ? rows : rows?.slice(0, pageSize);
   return (
     <>
       <div className="d-flex gap-2 flex-wrap align-items-center justify-content-between mb-4">
@@ -123,7 +126,7 @@ export default function Listings({
       </div>
       <div className="d-flex flex-wrap gap-2 mb-3">
         <button
-          className={"btn " + (!mine ? "btn-dark" : "btn-light")}
+          className={"btn " + (!mine && !favorites ? "btn-dark" : "btn-light")}
           onClick={() => switchView(false)}
         >
           Browse
@@ -136,7 +139,18 @@ export default function Listings({
             My listings
           </button>
         )}
-        {!mine && (
+        {!data.demo && (
+          <button
+            className={"btn " + (favorites ? "btn-dark" : "btn-light")}
+            onClick={() => {
+              switchView(false);
+              favorite(true);
+            }}
+          >
+            Saved
+          </button>
+        )}
+        {!mine && !favorites && (
           <button
             className="btn btn-outline-primary ms-auto"
             aria-pressed={map}
@@ -146,7 +160,7 @@ export default function Listings({
           </button>
         )}
       </div>
-      {!mine && (
+      {!mine && !favorites && (
         <form className="card p-3 mb-4" onSubmit={apply} onReset={reset}>
           <div className="row g-2">
             <div className="col-lg-5">
@@ -237,12 +251,14 @@ export default function Listings({
           </button>
         </p>
       ) : !items ? (
-        <p role="status">Loading listings…</p>
+        <Skeleton title="Loading listings…" />
       ) : !items.length ? (
         <p className="card p-4">
-          {mine
-            ? "You have no listings yet."
-            : "No listings found. Try changing the filters."}
+          {favorites
+            ? "No saved listings yet. Open a listing and select Save listing."
+            : mine
+              ? "You have no listings yet."
+              : "No listings found. Try changing the filters."}
         </p>
       ) : (
         <>
@@ -305,7 +321,7 @@ export default function Listings({
           </div>
         </>
       )}
-      {!mine && (
+      {!mine && !favorites && (
         <div className="d-flex gap-3 align-items-center justify-content-center mt-4">
           <button
             className="btn btn-outline-primary"
@@ -332,6 +348,9 @@ export default function Listings({
           }
           close={() => open(null)}
           saved={saved}
+          onFavorite={() => {
+            if (favorites) refresh((n) => n + 1);
+          }}
         />
       )}
     </>
