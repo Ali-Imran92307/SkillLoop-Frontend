@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx tests/model.test.ts",
+    "test": "tsx tests/model.test.ts && tsx tests/oauth.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

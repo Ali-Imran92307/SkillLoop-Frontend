@@ -9,6 +9,15 @@ export async function GET(
     process.env.SKILLLOOP_API_URL || "http://127.0.0.1:3000/api"
   ).replace(/\/$/, "");
   const cookie = "skillloop_oauth_" + provider;
+  // NextURL normalizes loopback IPs to localhost. Keep the browser's
+  // exact loopback host for OAuth callbacks and host-only session cookies.
+  const origin = new URL(req.nextUrl.origin);
+  if (
+    origin.hostname === "localhost" &&
+    req.headers.get("host") === "127.0.0.1" + (origin.port ? ":" + origin.port : "")
+  ) {
+    origin.hostname = "127.0.0.1";
+  }
   const options = {
     httpOnly: true,
     secure: req.nextUrl.protocol === "https:",
@@ -16,7 +25,7 @@ export async function GET(
     path: "/",
   };
   const redirect = (path: string) => {
-    const r = NextResponse.redirect(new URL(path, req.nextUrl.origin));
+    const r = NextResponse.redirect(new URL(path, origin));
     r.headers.set("Cache-Control", "no-store");
     r.headers.set("Referrer-Policy", "no-referrer");
     r.cookies.delete(cookie);
@@ -32,7 +41,7 @@ export async function GET(
       const info = data.providers.find(
         (x: { provider: string }) => x.provider === provider,
       );
-      if (!info || new URL(info.callback).origin !== req.nextUrl.origin)
+      if (!info || new URL(info.callback).origin !== origin.origin)
         return redirect("/account?oauth=setup");
       const google = provider === "google";
       const state = randomBytes(32).toString("hex"),
