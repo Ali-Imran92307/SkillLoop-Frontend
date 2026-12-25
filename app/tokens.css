@@ -1,0 +1,73 @@
+:root {
+  --ink: #12332e;
+  --secondary: #526963;
+  --brand: #086653;
+  --brand-hover: #064e40;
+  --mint: #e5f5ee;
+  --canvas: #f7f9f8;
+  --surface: #fff;
+  --line: #dce6e1;
+  --control: #81988f;
+  --warning: #a15c08;
+  --error: #b42318;
+  --on-brand: #fff;
+  --focus: #086653;
+  --pine: #093e38;
+  --highlight: #c2f899;
+  --body-font: "DM Sans Variable", system-ui, sans-serif;
+  --display-font: "Manrope Variable", system-ui, sans-serif;
+  --title: clamp(2rem, 3vw, 2.25rem);
+  --heading: 1.5rem;
+  --subheading: 1.1875rem;
+  --body: 1rem;
+  --meta: 0.875rem;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --s12: 48px;
+  --s16: 64px;
+  --target: 44px;
+  --radius: 10px;
+  --panel: 16px;
+  --dialog: 20px;
+  --pill: 999px;
+  --shadow: 0 2px 5px #12332e06, 0 6px 20px #12332e04;
+  --lift: 0 8px 24px #12332e11;
+  --floating: 0 20px 70px #09261f38;
+  --accent-rgb: 8, 102, 83;
+  --hover-rgb: 6, 78, 64;
+}
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --ink: #eff9f5;
+  --secondary: #b0c9c3;
+  --brand: #90e4c6;
+  --brand-hover: #bcf6dd;
+  --mint: #204b41;
+  --canvas: #0c1b1a;
+  --surface: #142826;
+  --line: #324e49;
+  --control: #70928b;
+  --warning: #ffd18b;
+  --error: #ffa79f;
+  --on-brand: #072e28;
+  --focus: #a6f7d6;
+  --accent-rgb: 144, 228, 198;
+  --hover-rgb: 188, 246, 221;
+}
+:root,
+[data-bs-theme] {
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--surface);
+  --bs-primary: var(--brand);
+  --bs-primary-rgb: var(--accent-rgb);
+  --bs-secondary-color: var(--secondary);
+  --bs-border-color: var(--line);
+  --bs-link-color-rgb: var(--accent-rgb);
+  --bs-link-hover-color-rgb: var(--hover-rgb);
+  --bs-danger: var(--error);
+  --bs-border-radius: var(--radius);
+}

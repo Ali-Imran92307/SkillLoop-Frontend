@@ -1,11 +1,7 @@
 body {
-  --ink: #102e2b;
-  --brand: #076353;
-  --bs-primary-rgb: 7, 99, 83;
-  --bs-link-hover-color-rgb: 3, 72, 60;
-  background: #f6f8f6;
+  background: var(--canvas);
   color: var(--ink);
-  font-family: "DM Sans Variable", sans-serif;
+  font-family: var(--body-font);
   overflow-wrap: anywhere;
 }
 .container {
@@ -18,19 +14,19 @@ h3,
 .brand,
 .stats strong,
 .ring b {
-  font-family: "Manrope Variable", sans-serif;
+  font-family: var(--display-font);
   font-weight: 800;
   letter-spacing: -0.035em;
 }
 h1 {
-  font-size: clamp(1.75rem, 4vw, 2.15rem);
+  font-size: var(--title);
 }
 h2 {
-  font-size: 1.52rem;
+  font-size: var(--heading);
   margin: 0;
 }
 h3 {
-  font-size: 1.21rem;
+  font-size: var(--subheading);
 }
 small,
 .subtitle,
@@ -337,12 +333,6 @@ dialog::backdrop {
   h2 {
     font-size: 1.3rem;
   }
-}
-body {
-  --bs-link-color-rgb: 7, 99, 83;
-  --bs-border-color: #dce6e1;
-  --bs-secondary-color: #5d706b;
-  --bs-body-color: #102e2b;
 }
 header.bg-white {
   box-shadow: 0 2px 12px #19463b04;
@@ -841,25 +831,6 @@ body:has(.navbar) .theme-corner {
     animation: none;
   }
 }
-[data-bs-theme="dark"] body {
-  --ink: #e8f4f1;
-  --brand: #8de5c6;
-  --bs-body-color: var(--ink);
-  --bs-body-bg: #122523;
-  --bs-border-color: #35504b;
-  --bs-secondary-color: #acc5be;
-  --bs-link-color-rgb: 147, 232, 207;
-  --bs-primary-rgb: 26, 119, 99;
-  --bs-link-hover-color-rgb: 185, 248, 227;
-  background: #0b1919;
-  color-scheme: dark;
-}
-[data-bs-theme="dark"]
-  :is(.card, dialog, header.bg-white, .bg-light, .form-control, .form-select) {
-  background-color: #142826 !important;
-  color: #e8f4f1;
-  border-color: #2b4541;
-}
 [data-bs-theme="dark"] :is(.btn-primary, .btn-dark, .month button:enabled) {
   background: #136d5a;
   border-color: #23876f;
@@ -916,7 +887,8 @@ body:has(.navbar) .theme-corner {
   color: #c9fae8;
 }
 [data-bs-theme="dark"] .demo-label {
-  color: #35554f;
+  background: var(--mint);
+  color: var(--brand);
 }
 [data-bs-theme="dark"] .score {
   background: #19483e;

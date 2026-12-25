@@ -2,6 +2,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource-variable/manrope/index.css";
+import "./tokens.css";
 import "./globals.css";
 import { Theme } from "../components/Extras";
 export const metadata = {
