@@ -161,7 +161,9 @@ export function Verification() {
           >
             Send verification link
           </button>
-          <small className="d-block">{msg}</small>
+          <small className="d-block" role="status">
+            {msg}
+          </small>
         </>
       )}
     </section>
@@ -218,9 +220,13 @@ export function Favorite({
         }}
       >
         <Heart size={16} fill={saved ? "currentColor" : "none"} />{" "}
-        {saved ? "Remove from saved" : "Save listing"}
+        {busy ? "Updating…" : saved ? "Remove from saved" : "Save listing"}
       </button>{" "}
-      <small>{error}</small>
+      {error && (
+        <small role="alert" className="text-danger">
+          {error}
+        </small>
+      )}
     </div>
   );
 }

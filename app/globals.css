@@ -1324,3 +1324,28 @@ summary {
     font-size: var(--heading);
   }
 }
+
+body .workspace:focus-visible {
+  outline-offset: -3px;
+}
+body button:not(:disabled) {
+  cursor: pointer;
+}
+:where(button, a, summary) {
+  touch-action: manipulation;
+}
+summary {
+  padding-block: var(--s2);
+}
+[role="alert"] .btn {
+  margin-inline-start: var(--s2);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

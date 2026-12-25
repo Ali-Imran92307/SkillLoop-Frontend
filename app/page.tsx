@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   LayoutDashboard,
   Network as Graph,
@@ -136,6 +136,8 @@ function Workspace({
     [filter, select] = useState("All"),
     [sort, order] = useState("Recommended");
   const [dirty, markDirty] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const content = useRef<HTMLElement>(null);
   function go(index: number, id = me.id) {
     if (dirty && index !== 3) {
       navigate(index);
@@ -150,6 +152,7 @@ function Workspace({
     select("All");
     order("Recommended");
     window.scrollTo(0, 0);
+    content.current?.focus({ preventScroll: true });
   }
   const list = ranked(data.matches, query, filter, sort, names).slice(
     0,
@@ -158,13 +161,23 @@ function Workspace({
   return (
     <>
       <header className="border-bottom">
-        <nav className="container navbar navbar-expand-xl" aria-label="Main">
+        <nav
+          className="container navbar navbar-expand-xl"
+          aria-label="Main"
+          onKeyDown={(event) => {
+            if (menu && event.key === "Escape") {
+              setMenu(false);
+              menuButton.current?.focus();
+            }
+          }}
+        >
           <button className="brand" onClick={() => go(0)}>
             <img width={38} height={38} alt="" src="/icon.svg" />
             SkillLoop
           </button>
           <Theme />
           <button
+            ref={menuButton}
             className="navbar-toggler"
             aria-label="Toggle navigation"
             aria-expanded={menu}
@@ -219,7 +232,7 @@ function Workspace({
           </div>
         </nav>
       </header>
-      <main className="container">
+      <main className="container workspace" ref={content} tabIndex={-1}>
         {!tab && (
           <>
             <section className="greeting">
