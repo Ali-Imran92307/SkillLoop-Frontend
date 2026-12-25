@@ -101,27 +101,35 @@ export function Network({
   return (
     <>
       <div className="d-flex justify-content-between flex-wrap gap-3 mb-4">
-        <h1>Trust network</h1>
-        <select
-          aria-label="Member"
-          className="form-select w-auto"
-          value={id}
-          onChange={(e) => change(e.target.value)}
-        >
-          {[
-            ...new Set([
-              data.me.id,
-              ...data.matches.map((m) => m.partner),
-              ...Object.keys(names),
-              id,
-              ...(t ? members(t) : []),
-            ]),
-          ].map((key) => (
-            <option key={key} value={key}>
-              {person(key)}
-            </option>
-          ))}
-        </select>
+        <div>
+          <h1>Trust network</h1>
+          <p className="text-secondary mb-0">
+            See who has vouched for a member and how you’re connected.
+          </p>
+        </div>
+        <label className="member-picker">
+          Member
+          <select
+            aria-label="Member"
+            className="form-select"
+            value={id}
+            onChange={(e) => change(e.target.value)}
+          >
+            {[
+              ...new Set([
+                data.me.id,
+                ...data.matches.map((m) => m.partner),
+                ...Object.keys(names),
+                id,
+                ...(t ? members(t) : []),
+              ]),
+            ].map((key) => (
+              <option key={key} value={key}>
+                {person(key)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       {!t ? (
         error ? (
@@ -144,9 +152,9 @@ export function Network({
         <>
           <Stats trust={t} />
           {!data.demo && <TrustSpace me={data.me.id} choose={change} />}
-          <div className="row g-4 mt-2">
+          <div className="row g-3 g-lg-4 mt-0">
             <div className="col-lg-8">
-              <section className="card p-4">
+              <section className="card p-3 p-md-4 trust-panel">
                 <h2>{own ? "Incoming vouches" : "Trust path"}</h2>
                 <div className="graph" aria-hidden>
                   {own
@@ -170,7 +178,9 @@ export function Network({
                         </span>
                       ))}
                 </div>
-                <p>{pathText(t.path, names, data.me.id)}</p>
+                <p className="fw-semibold mt-3">
+                  {pathText(t.path, names, data.me.id)}
+                </p>
                 {own && t.directVouchers.length > 0 && (
                   <p>
                     {t.directVouchers.map((v) => person(v.giver)).join(", ")} →
@@ -178,7 +188,9 @@ export function Network({
                   </p>
                 )}
                 <p className="text-secondary">{t.explanation.path}</p>
-                <h2 className="mt-3">How the score works</h2>
+                <h2 className="border-top pt-3 mt-2 mb-2 fs-5">
+                  How the score works
+                </h2>
                 <p>{t.explanation.score}</p>
                 <small>
                   {t.explanation.freshness}{" "}
@@ -187,16 +199,23 @@ export function Network({
               </section>
             </div>
             <div className="col-lg-4">
-              <section className="card p-4">
+              <section className="card p-3 p-md-4 trust-panel">
                 <h2>Direct vouchers</h2>
-                {!t.directVouchers.length && <p>No one has vouched yet.</p>}
+                {!t.directVouchers.length && (
+                  <p role="status" className="mt-3 mb-0">
+                    No one has vouched yet.
+                  </p>
+                )}
                 {t.directVouchers.map((v) => (
                   <button
                     key={v.giver}
-                    className="btn d-flex justify-content-between border-bottom py-3"
+                    className="btn voucher"
                     onClick={() => change(v.giver)}
                   >
-                    {person(v.giver)} <small>Weight {v.weight}</small>
+                    <span className="avatar">{initials(person(v.giver))}</span>
+                    <span>{person(v.giver)}</span>{" "}
+                    <small>Weight {v.weight}</small>
+                    <ArrowRight size={16} />
                   </button>
                 ))}
               </section>

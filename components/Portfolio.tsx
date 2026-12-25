@@ -78,7 +78,7 @@ export function Portfolio({
   }, [id, edit]);
   if (!p) return <p>{msg}</p>;
   return (
-    <section className="card p-4 my-4">
+    <section className="card p-3 p-md-4 my-4">
       <div className="d-flex gap-3 align-items-center">
         {photo && edit && (
           <img
@@ -180,7 +180,9 @@ export function Portfolio({
                 ).toFixed(1) +
                 " / 5"}
           </h3>
-          {!p.reviews.length && <small>No reviews yet.</small>}
+          {!p.reviews.length && (
+            <p className="mb-0 text-secondary">No reviews yet.</p>
+          )}
           {p.reviews.map((review, i) => (
             <div key={i} className="border-top py-2">
               <b>

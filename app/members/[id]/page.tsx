@@ -44,14 +44,14 @@ export default function Member({
         <p role="status">Loading profile…</p>
       ) : (
         <>
-          <section className="card p-4 p-md-5 my-4">
+          <section className="card member-summary p-3 p-md-4 mb-4">
             <div className="d-flex align-items-center gap-3 flex-wrap">
               <span className="avatar fs-4" style={{ width: 68, height: 68 }}>
                 <Portrait id={id} fallback={initials(profile.displayName)} />
               </span>
               <h1 className="mb-0">{profile.displayName}</h1>
               <span className="score fs-6">
-                <ShieldCheck size={19} /> Trust {profile.trust}
+                <ShieldCheck size={19} /> Trust {profile.trust}/100
               </span>
             </div>
             {profile.bio && (
@@ -59,7 +59,7 @@ export default function Member({
                 {profile.bio}
               </p>
             )}
-            <div className="border-top pt-3 mt-4 d-flex gap-4 flex-wrap">
+            <div className="member-trades border-top pt-3 mt-3 d-flex gap-3 flex-wrap">
               <span>
                 <b>{profile.totalTrades}</b> total trades
               </span>
@@ -70,18 +70,22 @@ export default function Member({
           </section>
           <Portfolio id={id} />
           <h2 className="mb-3">Published listings</h2>
-          {!profile.listings.length && <p>No published listings yet.</p>}
+          {!profile.listings.length && (
+            <p role="status">No published listings yet.</p>
+          )}
           <div className="row g-4">
             {profile.listings.map((item) => (
               <article className="col-md-6 col-lg-4" key={item.id}>
                 <div className="card overflow-hidden h-100">
                   <Illustration title={item.title} />
-                  <div className="card-body">
+                  <div className="card-body d-flex flex-column">
                     <small className="text-capitalize">
                       {item.type} · {item.category}
                     </small>
                     <h3 className="my-2">{item.title}</h3>
-                    <small>{item.tags.map((t) => "#" + t).join(" ")}</small>
+                    <small className="mb-2">
+                      {item.tags.map((t) => "#" + t).join(" ")}
+                    </small>
                   </div>
                 </div>
               </article>

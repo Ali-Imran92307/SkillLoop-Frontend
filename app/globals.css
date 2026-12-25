@@ -1036,3 +1036,77 @@ summary {
     grid-template-columns: 1fr;
   }
 }
+
+.member-picker {
+  min-width: 220px;
+  max-width: 100%;
+}
+.network-view button[aria-label] {
+  min-width: var(--target);
+  min-height: var(--target);
+  border-radius: var(--radius);
+  background: var(--mint);
+  color: var(--brand);
+}
+.space [role="button"]:focus-visible {
+  --focus: white;
+}
+.trust-panel .graph {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  margin-bottom: 0;
+}
+.graph svg {
+  color: var(--brand);
+}
+.voucher {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  text-align: left;
+  padding: var(--s3) var(--s1);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.voucher:hover {
+  background: var(--canvas);
+  color: var(--brand);
+}
+.voucher small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.voucher svg {
+  color: var(--brand);
+  flex: none;
+}
+.member-summary {
+  border-top: 4px solid var(--brand);
+}
+.member-trades span {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--secondary);
+}
+.member-trades b {
+  font: 800 var(--heading) var(--display-font);
+  color: var(--ink);
+}
+.achievement {
+  border: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+  .member-picker {
+    width: 100%;
+  }
+  .member-summary .score {
+    margin: 0;
+  }
+  .member-summary h1 {
+    font-size: var(--heading);
+  }
+  .member-trades span {
+    font-size: var(--meta);
+  }
+}

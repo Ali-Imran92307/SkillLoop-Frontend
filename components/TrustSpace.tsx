@@ -31,7 +31,12 @@ export default function TrustSpace({
       .then(set)
       .catch((e) => fail(e.message));
   }, []);
-  if (!g) return <p className="mt-3">{error || "Connecting to Neo4j…"}</p>;
+  if (!g)
+    return (
+      <p className="mt-3" role={error ? "alert" : "status"}>
+        {error || "Loading connections…"}
+      </p>
+    );
   const rest = g.nodes
     .filter((x) => x.id !== me)
     .sort((a, b) => a.id.localeCompare(b.id));
@@ -58,7 +63,7 @@ export default function TrustSpace({
     target = byId.get(selected);
   const path = shortest(g, me, selected);
   return (
-    <section className="card my-4 p-3 p-md-4">
+    <section className="card network-view my-4 p-3 p-md-4">
       <div className="d-flex gap-2 align-items-center flex-wrap">
         <h2 className="me-auto">
           <Orbit /> 3D trust network
