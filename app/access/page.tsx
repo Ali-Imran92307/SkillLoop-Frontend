@@ -21,7 +21,6 @@ export default function Access() {
   const forgot = params?.has("forgot");
   return (
     <main className="container" style={{ maxWidth: 510 }}>
-      <a href="/">← SkillLoop</a>
       <section className="card p-4 mt-4">
         <h1>
           {forgot

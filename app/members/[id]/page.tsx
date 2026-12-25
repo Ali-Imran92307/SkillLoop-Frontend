@@ -1,7 +1,7 @@
 "use client";
 import { Portfolio, Portrait } from "../../../components/Portfolio";
 import { use, useEffect, useState } from "react";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { api, initials } from "../../../lib/model";
 import { Profile } from "../../../lib/account";
 import { Illustration } from "../../../components/Art";
@@ -30,9 +30,6 @@ export default function Member({
   }, [id]);
   return (
     <main className="container" style={{ maxWidth: 970 }}>
-      <a href="/" className="link-primary text-decoration-none">
-        <ArrowLeft size={18} /> SkillLoop
-      </a>
       {error ? (
         <p role="alert" className="alert alert-light mt-4">
           {error}{" "}

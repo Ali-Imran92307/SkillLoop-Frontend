@@ -1,7 +1,7 @@
 "use client";
 import { Schedule, Calendar, Review } from "../../components/Exchange";
 import { useState, useEffect, useRef } from "react";
-import { ArrowLeft, ArrowRightLeft, Bell, Plus, RefreshCw } from "lucide-react";
+import { ArrowRightLeft, Bell, Plus, RefreshCw } from "lucide-react";
 import { Auth, useExpiry } from "../../components/Auth";
 import Propose from "../../components/Propose";
 import Conversation from "../../components/Conversation";
@@ -44,9 +44,6 @@ export default function Trades() {
   }, []);
   return (
     <main className="container">
-      <a href="/" className="link-primary text-decoration-none">
-        <ArrowLeft size={17} /> SkillLoop
-      </a>
       {session === null ? (
         <section className="card mx-auto p-4 mt-4" style={{ maxWidth: 460 }}>
           <Auth expired={expired} done={() => location.reload()} />

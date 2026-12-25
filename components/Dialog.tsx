@@ -1,5 +1,6 @@
+import { useDialog } from "./useDialog";
 import { Auth } from "./Auth";
-import { useEffect, useRef, useState, FormEvent } from "react";
+import { useState, FormEvent } from "react";
 import { X } from "lucide-react";
 import { api, Match } from "../lib/model";
 export function Dialog({
@@ -15,12 +16,10 @@ export function Dialog({
   close: () => void;
   done: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null),
+  const ref = useDialog(),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
-  useEffect(() => {
-    ref.current?.showModal();
-  }, []);
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;

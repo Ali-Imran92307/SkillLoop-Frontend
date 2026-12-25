@@ -1,6 +1,7 @@
+import { useDialog } from "./useDialog";
 import { Favorite } from "./Extras";
 import { Book } from "./Exchange";
-import { useEffect, useRef, useState, FormEvent } from "react";
+import { useEffect, useState, FormEvent } from "react";
 import { X } from "lucide-react";
 import { api } from "../lib/model";
 import { Listing, tags, Point } from "../lib/listings";
@@ -18,7 +19,7 @@ export default function ListingDialog({
   close: () => void;
   saved: (msg: string) => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useDialog();
   const [mode, setMode] = useState(item ? "detail" : "edit"),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -26,7 +27,6 @@ export default function ListingDialog({
   const [point, choose] = useState<(Point & { label: string }) | null>();
   const [detail, setDetail] = useState(item);
   useEffect(() => {
-    ref.current?.showModal();
     if (!item || owner) return;
     const controller = new AbortController();
     api<Listing>("listings/" + item.id, undefined, controller.signal)

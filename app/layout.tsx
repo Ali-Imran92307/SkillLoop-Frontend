@@ -4,7 +4,7 @@ import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource-variable/manrope/index.css";
 import "./tokens.css";
 import "./globals.css";
-import { Theme } from "../components/Extras";
+import { SecondaryHeader } from "../components/Extras";
 export const metadata = {
   title: "SkillLoop · Skill exchange",
   description:
@@ -22,10 +22,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         />
       </head>
       <body>
+        <SecondaryHeader />
         {children}
-        <div className="theme-corner">
-          <Theme corner />
-        </div>
       </body>
     </html>
   );

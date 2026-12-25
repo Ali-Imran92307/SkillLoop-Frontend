@@ -156,8 +156,8 @@ function Workspace({
   );
   return (
     <>
-      <header className="bg-white border-bottom">
-        <nav className="container navbar navbar-expand-lg">
+      <header className="border-bottom">
+        <nav className="container navbar navbar-expand-xl" aria-label="Main">
           <button className="brand" onClick={() => go(0)}>
             <img width={38} height={38} alt="" src="/icon.svg" />
             SkillLoop
@@ -167,11 +167,15 @@ function Workspace({
             className="navbar-toggler"
             aria-label="Toggle navigation"
             aria-expanded={menu}
+            aria-controls="workspace-nav"
             onClick={() => setMenu(!menu)}
           >
             {menu ? <X /> : <Menu />}
           </button>
-          <div className={"navbar-collapse collapse " + (menu ? "show" : "")}>
+          <div
+            id="workspace-nav"
+            className={"navbar-collapse collapse " + (menu ? "show" : "")}
+          >
             <div className="navbar-nav mx-auto">
               {[LayoutDashboard, Layers, Graph, Compass, MapIcon].map(
                 (Icon, i) => (

@@ -5,7 +5,7 @@ import { Verification, Skeleton } from "../../components/Extras";
 import { Portfolio } from "../../components/Portfolio";
 import { Profile, profileFields } from "../../lib/account";
 import { Auth, ProfileFields, useExpiry } from "../../components/Auth";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 export default function Account() {
   const [profile, setProfile] = useState<Profile | null>(),
     [expiry, setExpiry] = useState<number>(),
@@ -91,9 +91,6 @@ export default function Account() {
   }
   return (
     <main className="container" style={{ maxWidth: 740 }}>
-      <a href="/" className="link-primary text-decoration-none">
-        <ArrowLeft size={17} /> SkillLoop
-      </a>
       <h1 className="mt-4 mb-4">Account settings</h1>
       {profile === undefined ? (
         !error ? (

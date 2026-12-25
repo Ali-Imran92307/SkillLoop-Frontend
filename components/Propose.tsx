@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, FormEvent } from "react";
+import { useDialog } from "./useDialog";
+import { useEffect, useState, FormEvent } from "react";
 import { api } from "../lib/model";
 import { Listing } from "../lib/listings";
 import { Trade } from "../lib/trades";
@@ -14,12 +15,11 @@ export default function Propose({
   close: () => void;
   sent: (trade: Trade) => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useDialog();
   const [busy, work] = useState(false),
     [error, fail] = useState(""),
     [options, set] = useState<{ offers: Listing[]; wants: Listing[] }>();
   useEffect(() => {
-    ref.current?.showModal();
     const c = new AbortController();
     async function load() {
       const mine = await api<Listing[]>("listings/mine", undefined, c.signal);
