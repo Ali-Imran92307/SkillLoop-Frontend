@@ -4,12 +4,14 @@ import { useState, FormEvent } from "react";
 import { X } from "lucide-react";
 import { api, Match } from "../lib/model";
 export function Dialog({
+  partner,
   expired,
   match,
   demo,
   close,
   done,
 }: {
+  partner?: string;
   expired: boolean;
   match?: Match;
   demo: boolean;
@@ -64,15 +66,30 @@ export function Dialog({
             </button>
           </div>
           <>
-            <div>
-              You offer <strong>{match.bestOfferTitle}</strong> toward this
-              member’s matching request. Their featured skill is{" "}
-              <strong>{match.listingTitle}</strong>.
+            <div className="exchange-review">
+              <p>
+                <small>Trading with</small>
+                <strong>{partner}</strong>
+                <span className="score">Trust {match.trust}/100</span>
+              </p>
+              <p>
+                <small>You offer</small>
+                <strong>{match.bestOfferTitle}</strong>
+              </p>
+              <p>
+                <small>Their featured skill</small>
+                <strong>{match.listingTitle}</strong>
+              </p>
             </div>
+            <small>
+              This proposal responds to {partner}’s matching request. Agree on
+              what you’ll receive together.
+            </small>
             <label>
               Message (optional)
               <textarea
                 name="note"
+                placeholder="Suggest a time or describe what you’d like to learn."
                 className="form-control"
                 rows={3}
                 maxLength={1000}

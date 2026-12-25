@@ -282,36 +282,49 @@ function Workspace({
             {tab === 1 ? (
               <>
                 <h1>Matches</h1>
+                <p className="text-secondary">
+                  Compare skills and check a member’s trust score before
+                  proposing a trade.
+                </p>
                 {!demo && <Suggestions />}
-                <div className="d-flex gap-2 flex-wrap my-4">
-                  <input
-                    type="search"
-                    placeholder="Search skills or members"
-                    aria-label="Search matches"
-                    className="form-control flex-fill w-auto"
-                    value={query}
-                    onChange={(e) => search(e.target.value)}
-                  />
-                  <select
-                    aria-label="Filter"
-                    className="form-select w-auto"
-                    value={filter}
-                    onChange={(e) => select(e.target.value)}
-                  >
-                    {["All", "Reciprocal", "Proposal available"].map((o) => (
-                      <option key={o}>{o}</option>
-                    ))}
-                  </select>
-                  <select
-                    aria-label="Sort"
-                    className="form-select w-auto"
-                    value={sort}
-                    onChange={(e) => order(e.target.value)}
-                  >
-                    {["Recommended", "Trust", "Nearest"].map((o) => (
-                      <option key={o}>{o}</option>
-                    ))}
-                  </select>
+                <div className="match-filters card mb-4">
+                  <label>
+                    Find a match
+                    <input
+                      type="search"
+                      placeholder="Search skills or members"
+                      aria-label="Search matches"
+                      className="form-control"
+                      value={query}
+                      onChange={(e) => search(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Show
+                    <select
+                      aria-label="Filter"
+                      className="form-select"
+                      value={filter}
+                      onChange={(e) => select(e.target.value)}
+                    >
+                      {["All", "Reciprocal", "Proposal available"].map((o) => (
+                        <option key={o}>{o}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Sort by
+                    <select
+                      aria-label="Sort"
+                      className="form-select"
+                      value={sort}
+                      onChange={(e) => order(e.target.value)}
+                    >
+                      {["Recommended", "Trust", "Nearest"].map((o) => (
+                        <option key={o}>{o}</option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
               </>
             ) : (
@@ -328,13 +341,13 @@ function Workspace({
               </p>
             )}
             {!list.length && (
-              <p className="card p-4">
+              <p className="card p-4" role="status">
                 {data.matches.length
-                  ? "No matches found. Try another search or filter."
+                  ? "No matches found. Try another skill or set the filter to All."
                   : "No matches yet. Publish an offer and a request to find more people."}
               </p>
             )}
-            <div className="row g-4">
+            <div className="row g-3 g-xl-4">
               {list.map((m) => {
                 const name = label(names, m.partner);
                 return (
@@ -356,7 +369,8 @@ function Workspace({
                         </div>
                         <h3>{m.listingTitle}</h3>
                         <div className="exchange">
-                          You offer <b>{m.bestOfferTitle}</b>
+                          <ArrowLeftRight size={16} aria-hidden /> You offer{" "}
+                          <b>{m.bestOfferTitle}</b>
                         </div>
                         <button
                           className="person"
@@ -365,7 +379,7 @@ function Workspace({
                           <span className="avatar">{initials(name)}</span>
                           {name}
                           <span className="score">
-                            <ShieldCheck size={16} /> {m.trust}
+                            <ShieldCheck size={16} /> Trust {m.trust}/100
                           </span>
                         </button>
                         {!demo && (
@@ -399,6 +413,7 @@ function Workspace({
       </main>
       {modal && (
         <Dialog
+          partner={modal === "login" ? undefined : label(names, modal.partner)}
           expired={expired}
           match={modal === "login" ? undefined : modal}
           demo={demo}

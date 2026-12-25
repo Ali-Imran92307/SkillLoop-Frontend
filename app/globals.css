@@ -575,50 +575,112 @@ main p[role="status"]:not(.alert) {
   display: grid;
   justify-items: center;
 }
-.match-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  margin-bottom: 12px;
-  min-height: 25px;
+
+.match-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 24%) minmax(165px, 21%);
+  padding: var(--s4);
+  gap: var(--s3);
 }
+.match-meta,
 .match-meta small,
-.match-meta span {
+.match-meta span,
+.exchange {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 0.79rem;
-  font-weight: 600;
+  gap: var(--s1);
+}
+.match-meta {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: var(--s3);
 }
 .match-meta span {
-  color: #135f50;
-  background: #e6f6ed;
-  padding: 4px 9px;
-  border-radius: 7px;
+  background: var(--mint);
+  color: var(--brand);
+  font-size: var(--meta);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--radius);
+  font-weight: 650;
 }
 .match-card h3 {
-  letter-spacing: -0.028em;
   line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+.exchange {
+  flex-wrap: wrap;
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--line);
 }
 .exchange b {
-  font-weight: 600;
   color: var(--ink);
 }
-.match-card .person {
-  margin-bottom: 16px;
+.person {
+  margin: var(--s2) 0 var(--s3);
+  text-align: left;
+  font-weight: 700;
+  flex-wrap: wrap;
 }
-.match-card a {
-  font-size: 0.85rem;
+.person:hover {
+  color: var(--brand);
+}
+.person .avatar {
+  width: 32px;
+  font-size: 0.75rem;
+}
+.person:has(+ a) {
+  margin-bottom: 0;
+}
+.person + a {
+  margin-left: 40px;
   align-self: start;
+  padding-bottom: var(--s3);
+  font-size: var(--meta);
 }
-.match-card .person:has(+ a) {
-  margin-bottom: 4px;
+.exchange-review {
+  background: var(--canvas);
+  border-radius: var(--radius);
+  padding-inline: var(--s4);
 }
-.match-card .person + a {
-  margin-left: 41px;
-  margin-top: -5px;
-  padding-bottom: 6px;
+.exchange-review p {
+  margin: 0;
+  padding-block: var(--s3);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.exchange-review p + p {
+  border-top: 1px solid var(--line);
+}
+.exchange-review small {
+  grid-column: 1/-1;
+}
+@media (max-width: 767px) {
+  .match-filters {
+    grid-template-columns: 1fr 1fr;
+    padding: var(--s3);
+    gap: var(--s2);
+  }
+  .match-filters label:first-child {
+    grid-column: 1/-1;
+  }
+  .match-card .card-body {
+    padding: var(--s3) var(--s4);
+  }
+  .match-meta {
+    margin-bottom: var(--s2);
+  }
+  .exchange {
+    padding-bottom: var(--s2);
+  }
+  .person {
+    margin: var(--s1) 0 var(--s2);
+    font-size: 0.94rem;
+  }
+  .score {
+    padding: var(--s1) var(--s2);
+    font-size: 0.8125rem;
+  }
 }
 .inset {
   background: var(--canvas);
