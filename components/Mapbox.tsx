@@ -49,8 +49,7 @@ export default function Mapbox(props: Props) {
         pins.forEach(({ id, title, position }, i) => {
           const el = document.createElement("button");
           el.type = "button";
-          el.className =
-            "avatar bg-primary text-white border border-2 border-white shadow";
+          el.className = "avatar map-pin border border-2 border-white shadow";
           el.textContent = String(i + 1);
           el.title = title;
           el.setAttribute(
@@ -87,10 +86,10 @@ export default function Mapbox(props: Props) {
     <div className="w-100">
       <div
         ref={root}
-        className="rounded-3 overflow-hidden"
+        className="map-frame overflow-hidden"
         hidden={failed}
         style={{
-          height: center ? 240 : areas ? "clamp(320px, 60vh, 680px)" : 340,
+          height: center ? 240 : areas ? "var(--map-height)" : 340,
         }}
       />
       {failed && (

@@ -1,3 +1,4 @@
+import { ChevronRight, MapPin } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { api, Data } from "../lib/model";
 import type { Listing } from "../lib/listings";
@@ -81,23 +82,25 @@ export default function SkillMap({
         <div>
           <h1>Skill map</h1>
           <p className="text-secondary mb-0">
-            Select a numbered area to explore nearby skills. Locations are
-            approximate.
+            Choose a pin or browse by area. Locations are approximate.
           </p>
         </div>
-        <select
-          className="form-select w-auto"
-          aria-label="Listing type"
-          value={kind}
-          onChange={(e) => {
-            filter(e.target.value);
-            select("");
-          }}
-        >
-          <option value="">All listings</option>
-          <option value="offer">Offers</option>
-          <option value="want">Requests</option>
-        </select>
+        <label>
+          Listing type
+          <select
+            className="form-select"
+            aria-label="Listing type"
+            value={kind}
+            onChange={(e) => {
+              filter(e.target.value);
+              select("");
+            }}
+          >
+            <option value="">All listings</option>
+            <option value="offer">Offers</option>
+            <option value="want">Requests</option>
+          </select>
+        </label>
       </div>
       {error ? (
         <p role="alert">
@@ -114,7 +117,7 @@ export default function SkillMap({
       ) : !total ? (
         <p role="status">No listings with a location to show.</p>
       ) : (
-        <div className="row g-3">
+        <div className="row g-3 map-layout">
           <div className="col-lg-8">
             {token ? (
               <Mapbox areas pins={areas} open={focus} />
@@ -139,14 +142,18 @@ export default function SkillMap({
             </div>
             <div
               key={selected + kind}
-              style={{ maxHeight: "55vh", overflowY: "auto" }}
-              className="pe-1"
+              className="areas"
+              role="region"
+              aria-label="Listings by area"
+              tabIndex={0}
             >
               {areas
                 .filter((a) => !selected || a.id === selected)
                 .map((a) => (
                   <section className="card p-3 mb-2" key={a.id}>
-                    <h2 className="h6 mb-1">{a.title}</h2>
+                    <h2 className="h6 mb-2">
+                      <MapPin size={16} aria-hidden /> {a.title}
+                    </h2>
                     {a.items.map((row) => (
                       <button
                         key={row.id}
@@ -158,6 +165,8 @@ export default function SkillMap({
                           {row.category}
                         </small>
                         <span className="fw-semibold">{row.title}</span>
+                        <small>Trust {row.trust}/100</small>
+                        <ChevronRight size={18} aria-hidden />
                       </button>
                     ))}
                   </section>
