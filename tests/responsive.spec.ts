@@ -8,6 +8,14 @@ for (const width of [375, 768, 1440]) {
       await page.goto("/");
       const explore = page.getByRole("button", { name: "Explore skills" });
       await expect(explore).toBeInViewport();
+      await expect(
+        page.getByRole("button", { name: "Sign in", exact: true }),
+      ).toBeInViewport();
+      await expect(page.locator(".stats, .avatar, .match-card")).toHaveCount(0);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      await page.getByRole("button", { name: "Try demo" }).press("Enter");
       if (width < 1200) {
         const toggle = page.getByLabel("Toggle navigation");
         await toggle.press("Enter");

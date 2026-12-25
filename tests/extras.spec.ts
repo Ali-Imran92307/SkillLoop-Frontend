@@ -6,7 +6,9 @@ test("Theme persists across pages and invalid OAuth state is rejected", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByText("Top matches")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Learn a skill. Share yours." }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Dark mode" }).click();
   await page.goto("/account");
   await expect(page.locator("html")).toHaveAttribute("data-bs-theme", "dark");

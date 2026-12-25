@@ -4,7 +4,7 @@ React, Next.js App Router, TypeScript and Bootstrap 5. The dashboard shows ranke
 
 ## Local development
 
-Use Node.js 22 or newer and npm. Install with `npm ci`, then run `npm run dev -- -p 3100`. Open http://localhost:3100. Signed-out visitors see sample data. Demo proposals never reach the backend.
+Use Node.js 22 or newer and npm. Install with `npm ci`, then run `npm run dev -- -p 3100`. Open http://localhost:3100. Visitors can search public listings and browse the map without signing in. Choose **Try demo** to explore sample matches and simulate a proposal. Personal dashboard statistics appear after sign-in.
 
 For real data, run the SkillLoop API and choose Sign in to log in or create an account. The server uses http://127.0.0.1:3000/api by default. To override it, copy .env.example to .env.local and set SKILLLOOP_API_URL including the /api prefix. Restart Next.js. Use HTTPS in production and preserve the browser Host and protocol through the reverse proxy.
 

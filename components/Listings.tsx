@@ -23,10 +23,12 @@ import Location from "./Location";
 import { Illustration } from "./Art";
 
 export default function Listings({
+  initialKeyword = "",
   data,
   signIn,
   changed,
 }: {
+  initialKeyword?: string;
   data: Data;
   signIn: () => void;
   changed: () => void;
@@ -36,7 +38,13 @@ export default function Listings({
   const [mine, setMine] = useState(false),
     [map, setMap] = useState(false),
     [page, setPage] = useState(0);
-  const [filters, setFilters] = useState(""),
+  const [keyword, setKeyword] = useState(initialKeyword);
+  const [filters, setFilters] = useState(() => {
+      if (!initialKeyword) return "";
+      const fields = new FormData();
+      fields.set("keyword", initialKeyword);
+      return query(fields);
+    }),
     [point, choose] = useState<(Point & { label: string }) | null>(null);
   const [validation, warn] = useState(""),
     [notice, notify] = useState(""),
@@ -95,6 +103,7 @@ export default function Listings({
   }
   function reset() {
     setPage(0);
+    setKeyword("");
     setFilters("");
     choose(null);
     warn("");
@@ -182,6 +191,8 @@ export default function Listings({
               <input
                 className="form-control"
                 name="keyword"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
                 maxLength={120}
                 aria-label="Keyword"
                 placeholder="Skill, description or tag"

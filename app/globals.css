@@ -134,7 +134,6 @@ dialog {
   flex: none;
   overflow: hidden;
 }
-.demo-label,
 .score,
 .tag {
   font-weight: 700;
@@ -335,6 +334,85 @@ main p[role="status"]:not(.alert) {
   }
 }
 
+.guest-sign-in {
+  order: 2;
+}
+.preview-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+  padding: var(--s2) var(--s4);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius);
+  font-size: var(--meta);
+}
+.preview-note button,
+.guest-guide .section-title .btn {
+  flex: none;
+}
+.guest-guide h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.guest-guide h3 span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  font-size: var(--meta);
+  color: var(--brand);
+  background: var(--selected);
+  border-radius: 50%;
+}
+.guest-guide p {
+  color: var(--secondary);
+  margin: 0;
+}
+.guest-guide .btn svg {
+  vertical-align: text-bottom;
+}
+@media (max-width: 1199px) {
+  .guest-sign-in {
+    order: 0;
+  }
+}
+@media (max-width: 767px) {
+  .guest-guide li .card {
+    display: grid;
+    grid-template-columns: 26% 1fr;
+    align-items: stretch;
+  }
+  .guest-guide .art {
+    height: auto;
+    position: relative;
+  }
+  .guest-guide .art svg {
+    position: absolute;
+    width: 170%;
+    left: -35%;
+  }
+  .guest-guide h3 {
+    font-size: var(--body);
+    margin-bottom: var(--s1);
+  }
+  .guest-guide p {
+    font-size: var(--meta);
+  }
+  .guest-guide .card-body {
+    padding: var(--s3);
+  }
+  .guest-guide .section-title .btn {
+    padding-left: 0;
+  }
+  .guest-sign-in {
+    padding-inline: var(--s2);
+  }
+}
 .greeting {
   background: var(--banner);
   color: var(--ink);

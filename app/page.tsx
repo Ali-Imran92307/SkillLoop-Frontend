@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import {
   LayoutDashboard,
+  House,
   Network as Graph,
   Compass,
   Layers,
@@ -125,7 +126,9 @@ function Workspace({
 }) {
   useEffect(() => navigate(0), [navigate]);
   const { me, names, demo } = data;
-  const [tab, setTab] = useState(initial),
+  const [preview, setPreview] = useState(false);
+  const guest = demo && !preview;
+  const [tab, setTab] = useState(demo ? 0 : initial),
     [member, setMember] = useState(me.id),
     [menu, setMenu] = useState(false);
   const [modal, setModal] = useState<Match | "login" | null>(
@@ -144,6 +147,7 @@ function Workspace({
       reload();
       return;
     }
+    if (index === 3 || index === 4) setPreview(false);
     setTab(index);
     setMember(id);
     setMenu(false);
@@ -154,10 +158,16 @@ function Workspace({
     window.scrollTo(0, 0);
     content.current?.focus({ preventScroll: true });
   }
-  const list = ranked(data.matches, query, filter, sort, names).slice(
-    0,
-    tab ? undefined : 3,
-  );
+  const list = guest
+    ? []
+    : ranked(data.matches, query, filter, sort, names).slice(
+        0,
+        tab ? undefined : 3,
+      );
+  function showPreview(active: boolean) {
+    setPreview(active);
+    go(0);
+  }
   return (
     <>
       <header className="border-bottom">
@@ -171,11 +181,19 @@ function Workspace({
             }
           }}
         >
-          <button className="brand" onClick={() => go(0)}>
+          <button className="brand" onClick={() => showPreview(false)}>
             <img width={38} height={38} alt="" src="/icon.svg" />
             SkillLoop
           </button>
           <Theme />
+          {demo && (
+            <button
+              className="btn btn-sm btn-primary guest-sign-in"
+              onClick={() => setModal("login")}
+            >
+              Sign in
+            </button>
+          )}
           <button
             ref={menuButton}
             className="navbar-toggler"
@@ -191,34 +209,34 @@ function Workspace({
             className={"navbar-collapse collapse " + (menu ? "show" : "")}
           >
             <div className="navbar-nav mx-auto">
-              {[LayoutDashboard, Layers, Graph, Compass, MapIcon].map(
-                (Icon, i) => (
+              {[
+                guest ? House : LayoutDashboard,
+                Layers,
+                Graph,
+                Compass,
+                MapIcon,
+              ].map((Icon, i) =>
+                guest && (i === 1 || i === 2) ? null : (
                   <button
                     key={i}
                     aria-current={tab === i ? "page" : undefined}
                     onClick={() => go(i)}
                   >
                     <Icon size={18} />
-                    {tabs[i]}
+                    {guest && i === 0 ? "Home" : tabs[i]}
                   </button>
                 ),
               )}
             </div>
-            <div className="d-flex align-items-center gap-3">
-              {demo ? (
-                <small className="demo-label">Demo</small>
-              ) : (
+            {!demo && (
+              <div className="d-flex align-items-center gap-3">
                 <TradeLink />
-              )}
-              <button
-                className="btn btn-sm btn-outline-primary"
-                onClick={() => (demo ? setModal("login") : logout())}
-              >
-                {demo ? "Sign in" : "Sign out"}
-              </button>
-              {demo ? (
-                <span className="avatar">{initials(me.displayName)}</span>
-              ) : (
+                <button
+                  className="btn btn-sm btn-outline-primary"
+                  onClick={logout}
+                >
+                  Sign out
+                </button>
                 <a
                   aria-label="Account settings"
                   title="Account settings"
@@ -227,8 +245,8 @@ function Workspace({
                 >
                   <Portrait id={me.id} fallback={initials(me.displayName)} />
                 </a>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </nav>
       </header>
@@ -239,15 +257,36 @@ function Workspace({
         ref={content}
         tabIndex={-1}
       >
+        {preview && (
+          <div className="preview-note">
+            <span>
+              <strong>Demo</strong> · Sample profiles and trades
+            </span>
+            <button
+              className="btn btn-sm btn-outline-primary"
+              onClick={() => showPreview(false)}
+            >
+              Exit demo
+            </button>
+          </div>
+        )}
         {!tab && (
           <>
             <section className="greeting">
               <Waves />
-              <h1>Welcome back, {me.displayName.split(" ")[0]}</h1>
+              <h1>
+                {guest
+                  ? "Learn a skill. Share yours."
+                  : preview
+                    ? "Explore sample matches"
+                    : "Welcome back, " + me.displayName.split(" ")[0]}
+              </h1>
               <p>
-                {demo
-                  ? "Sample matches from the community. Sign in for your own."
-                  : "Find someone who needs a skill you can share."}
+                {guest
+                  ? "Find people to swap skills with. Sign in when you’re ready to trade."
+                  : preview
+                    ? "Try a proposal with sample data. No messages will be sent."
+                    : "Find someone who needs a skill you can share."}
               </p>
               <div className="hero-actions">
                 <form
@@ -257,21 +296,30 @@ function Workspace({
                     const value = new FormData(event.currentTarget).get(
                       "skill",
                     );
-                    go(1);
+                    go(guest ? 3 : 1);
                     search(String(value ?? ""));
                   }}
                 >
                   <Search size={20} aria-hidden />
                   <input
                     name="skill"
-                    aria-label="Search your matches by skill or member"
+                    aria-label={
+                      guest
+                        ? "Search public skill listings"
+                        : "Search your matches by skill or member"
+                    }
+                    maxLength={guest ? 120 : undefined}
                     type="search"
-                    placeholder="Search skills or members"
+                    placeholder={
+                      guest
+                        ? "Search skills, descriptions or tags"
+                        : "Search skills or members"
+                    }
                   />
                   <button
                     className="btn btn-primary"
                     type="submit"
-                    aria-label="Search matches"
+                    aria-label={guest ? "Search listings" : "Search matches"}
                   >
                     <span>Search</span>
                     <ArrowRight size={19} />
@@ -282,20 +330,27 @@ function Workspace({
                 </button>
               </div>
             </section>
-            <Stats trust={data.trust} open={() => go(2)} />
-            {!demo && <Hub me={me.id} matches={() => go(1)} />}
+            {!demo && (
+              <>
+                <Stats trust={data.trust} open={() => go(2)} />
+                <Hub me={me.id} matches={() => go(1)} />
+              </>
+            )}
           </>
         )}
         {tab === 4 ? (
           <SkillMap data={data} changed={() => markDirty(true)} />
         ) : tab === 3 ? (
           <Listings
+            initialKeyword={query}
             data={data}
             signIn={() => setModal("login")}
             changed={() => markDirty(true)}
           />
         ) : tab === 2 ? (
           <Network data={data} id={member} choose={setMember} />
+        ) : guest ? (
+          <GuestGuide tryDemo={() => showPreview(true)} showMap={() => go(4)} />
         ) : (
           <>
             {tab === 1 ? (
@@ -348,7 +403,7 @@ function Workspace({
               </>
             ) : (
               <div className="section-title d-flex align-items-center justify-content-between">
-                <h2>Top matches</h2>
+                <h2>{preview ? "Example exchanges" : "Top matches"}</h2>
                 <button className="btn link-primary" onClick={() => go(1)}>
                   View all <ArrowRight size={17} />
                 </button>
@@ -450,5 +505,59 @@ function Workspace({
         />
       )}
     </>
+  );
+}
+
+function GuestGuide({
+  tryDemo,
+  showMap,
+}: {
+  tryDemo: () => void;
+  showMap: () => void;
+}) {
+  return (
+    <section className="guest-guide" aria-labelledby="guide-title">
+      <div className="section-title d-flex align-items-center justify-content-between gap-2">
+        <h2 id="guide-title">How SkillLoop works</h2>
+        <button className="btn link-primary" onClick={tryDemo}>
+          Try demo <ArrowRight size={17} />
+        </button>
+      </div>
+      <ol className="row g-3 g-xl-4 list-unstyled">
+        {[
+          [
+            "Photography",
+            "Find a skill",
+            "Search for something you’d like to learn, from photography to guitar.",
+          ],
+          [
+            "Programming",
+            "Offer a skill",
+            "Share what you can teach and find someone who wants to learn it.",
+          ],
+          [
+            "Guitar",
+            "Arrange a swap",
+            "Review your partner’s profile, send a proposal and agree on a time.",
+          ],
+        ].map(([art, title, description], index) => (
+          <li className="col-md-4" key={title}>
+            <div className="card h-100 overflow-hidden">
+              <Illustration title={art} />
+              <div className="card-body">
+                <h3>
+                  <span aria-hidden>{index + 1}</span>
+                  {title}
+                </h3>
+                <p>{description}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <button className="btn btn-outline-primary" onClick={showMap}>
+        <MapIcon size={18} /> Explore the map
+      </button>
+    </section>
   );
 }

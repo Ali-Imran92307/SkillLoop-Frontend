@@ -118,7 +118,10 @@ test("registration, profile privacy, duplicate email, login, sign-out and deacti
   await expect(second.getByLabel("Email")).toBeVisible();
   await expect(second.getByLabel("Display name")).toHaveCount(0);
   await second.close();
-  await expect(page.getByText("Demo", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Learn a skill. Share yours." }),
+  ).toBeVisible();
+  await expect(page.locator(".stats, .avatar, .match-card")).toHaveCount(0);
   expect(
     (await context.cookies()).some((c) => c.name === "skillloop_session"),
   ).toBe(false);
@@ -160,7 +163,10 @@ test("registration, profile privacy, duplicate email, login, sign-out and deacti
   await button(page, "Cancel").click();
   await button(page, "Deactivate account").click();
   await button(page, "Confirm deactivation").click();
-  await expect(page.getByText("Demo", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Learn a skill. Share yours." }),
+  ).toBeVisible();
+  await expect(page.locator(".stats, .avatar, .match-card")).toHaveCount(0);
   expect(
     (await context.cookies()).some((c) => c.name === "skillloop_session"),
   ).toBe(false);
