@@ -13,6 +13,7 @@ import {
   Menu,
   X,
   ArrowUpRight,
+  Search,
 } from "lucide-react";
 import {
   api,
@@ -33,7 +34,7 @@ import SkillMap from "../components/SkillMap";
 import Listings from "../components/Listings";
 import { useExpiry } from "../components/Auth";
 import { Dialog } from "../components/Dialog";
-import { Illustration } from "../components/Art";
+import { Illustration, Waves } from "../components/Art";
 
 export default function Page() {
   const [expired, setExpired] = useState(false);
@@ -221,22 +222,47 @@ function Workspace({
       <main className="container">
         {!tab && (
           <>
-            <div className="greeting">
-              <div>
-                <h1>Welcome back, {me.displayName.split(" ")[0]}</h1>
-                <p className="subtitle">
-                  {demo
-                    ? "Explore a sample dashboard. Sign in to see your own matches."
-                    : "Here’s your skill exchange activity and your latest matches."}
-                </p>
+            <section className="greeting">
+              <Waves />
+              <h1>Welcome back, {me.displayName.split(" ")[0]}</h1>
+              <p>
+                {demo
+                  ? "Sample matches from the community. Sign in for your own."
+                  : "Find someone who needs a skill you can share."}
+              </p>
+              <div className="hero-actions">
+                <form
+                  role="search"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const value = new FormData(event.currentTarget).get(
+                      "skill",
+                    );
+                    go(1);
+                    search(String(value ?? ""));
+                  }}
+                >
+                  <Search size={20} aria-hidden />
+                  <input
+                    name="skill"
+                    aria-label="Search your matches by skill or member"
+                    type="search"
+                    placeholder="Search skills or members"
+                  />
+                  <button
+                    className="btn"
+                    type="submit"
+                    aria-label="Search matches"
+                  >
+                    <span>Search</span>
+                    <ArrowRight size={19} />
+                  </button>
+                </form>
+                <button className="btn discover" onClick={() => go(3)}>
+                  Explore skills <ArrowUpRight size={18} />
+                </button>
               </div>
-              <button
-                className="btn btn-primary discover"
-                onClick={() => go(3)}
-              >
-                Explore skills <ArrowUpRight size={18} />
-              </button>
-            </div>
+            </section>
             <Stats trust={data.trust} open={() => go(2)} />
             {!demo && <Hub me={me.id} matches={() => go(1)} />}
           </>

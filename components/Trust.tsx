@@ -9,20 +9,19 @@ import {
 } from "lucide-react";
 import { api, Data, Trust, label, pathText, initials } from "../lib/model";
 import { members, profiles, sampleTrust } from "../lib/data";
-import { Waves } from "./Art";
+
 export function Stats({ trust: t, open }: { trust: Trust; open?: () => void }) {
   return (
-    <section className="stats d-flex align-items-center position-relative overflow-hidden text-white">
-      <Waves />
-      <div className="metric d-flex align-items-center gap-4">
+    <section className="stats card">
+      <div className="metric d-flex align-items-center gap-3">
         <div className="ring">
           <svg viewBox="0 0 110 110" aria-hidden>
-            <circle cx="55" cy="55" r="49" stroke="#ffffff30" />
+            <circle cx="55" cy="55" r="49" stroke="var(--line)" />
             <circle
               cx="55"
               cy="55"
               r="49"
-              stroke="#c2f899"
+              stroke="var(--brand)"
               strokeLinecap="round"
               pathLength="100"
               strokeDasharray={t.score + " 100"}
@@ -33,25 +32,25 @@ export function Stats({ trust: t, open }: { trust: Trust; open?: () => void }) {
           <small>/ 100</small>
         </div>
         <div>
-          <h2 className="fs-5 mb-2">
-            {open ? "Your trust score" : "Trust score"}
-          </h2>
+          <h2 className="mb-0">{open ? "Your trust score" : "Trust score"}</h2>
           {open ? (
-            <button className="link-light p-0 btn btn-sm" onClick={open}>
+            <button className="link-primary p-0 btn btn-sm" onClick={open}>
               Explore network <ArrowUpRight size={16} />
             </button>
           ) : (
-            <small>Out of 100</small>
+            <small>Network reputation</small>
           )}
         </div>
       </div>
       <div className="metric">
         <Handshake />
-        <strong>{t.completedTrades}</strong>Completed trades
+        <strong>{t.completedTrades}</strong>
+        <span>Completed trades</span>
       </div>
       <div className="metric">
         <Users />
-        <strong>{t.directVouchers.length}</strong>Direct vouchers
+        <strong>{t.directVouchers.length}</strong>
+        <span>Direct vouchers</span>
       </div>
     </section>
   );
