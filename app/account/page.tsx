@@ -4,7 +4,7 @@ import { api, initials } from "../../lib/model";
 import { Verification, Skeleton } from "../../components/Extras";
 import { Portfolio } from "../../components/Portfolio";
 import { Profile, profileFields } from "../../lib/account";
-import { Auth, ProfileFields, useExpiry } from "../../components/Auth";
+import { SignInPanel, ProfileFields, useExpiry } from "../../components/Auth";
 import { ArrowUpRight } from "lucide-react";
 export default function Account() {
   const [profile, setProfile] = useState<Profile | null>(),
@@ -90,8 +90,15 @@ export default function Account() {
     }
   }
   return (
-    <main className="container" style={{ maxWidth: 740 }}>
-      <h1 className="mt-4 mb-4">Account settings</h1>
+    <main className={profile === null ? "container" : "container settings"}>
+      {profile !== null && (
+        <>
+          <h1>Account settings</h1>
+          <p className="text-secondary mb-4">
+            Check your email verification status and what other members see.
+          </p>
+        </>
+      )}
       {profile === undefined ? (
         !error ? (
           <Skeleton title="Loading account…" />
@@ -104,13 +111,11 @@ export default function Account() {
           </button>
         )
       ) : profile === null ? (
-        <section className="card p-4">
-          <Auth expired={expired} done={() => location.reload()} />
-        </section>
+        <SignInPanel expired={expired} />
       ) : (
         <>
           <Verification />
-          <section className="card p-4 gap-4">
+          <section className="card p-3 p-md-4 gap-4">
             <div className="d-flex gap-3 align-items-center flex-wrap">
               <span className="avatar">{initials(profile.displayName)}</span>
               <h2>{profile.displayName}</h2>
@@ -131,13 +136,13 @@ export default function Account() {
               </fieldset>
             </form>
             {notice && (
-              <p role="status" className="text-success mb-0">
+              <p role="status" className="alert alert-success mb-0">
                 {notice}
               </p>
             )}
           </section>
           <Portfolio id={profile.id} edit />
-          <section className="card p-4 mt-4">
+          <section className="card p-3 p-md-4 mt-4">
             {confirm ? (
               <>
                 <h2>Deactivate account?</h2>

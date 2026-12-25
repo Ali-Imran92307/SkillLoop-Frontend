@@ -2,7 +2,7 @@
 import { Schedule, Calendar, Review } from "../../components/Exchange";
 import { useState, useEffect, useRef } from "react";
 import { ArrowRightLeft, Bell, Plus, RefreshCw } from "lucide-react";
-import { Auth, useExpiry } from "../../components/Auth";
+import { SignInPanel, useExpiry } from "../../components/Auth";
 import Propose from "../../components/Propose";
 import Conversation from "../../components/Conversation";
 import {
@@ -45,9 +45,7 @@ export default function Trades() {
   return (
     <main className="container">
       {session === null ? (
-        <section className="card mx-auto p-4 mt-4" style={{ maxWidth: 460 }}>
-          <Auth expired={expired} done={() => location.reload()} />
-        </section>
+        <SignInPanel expired={expired} />
       ) : session ? (
         <Inbox me={session.id} />
       ) : error ? (

@@ -118,7 +118,11 @@ export function Providers() {
           );
         })}
       </div>
-      {msg && <small className="d-block mt-2">{msg}</small>}
+      {msg && (
+        <small role="status" className="d-block mt-2">
+          {msg}
+        </small>
+      )}
     </div>
   );
 }
@@ -132,7 +136,7 @@ export function Verification() {
   }, []);
   if (!user) return null;
   return (
-    <section className="inset mb-3">
+    <section className="inset verification mb-3">
       <b>
         <ShieldCheck size={18} />{" "}
         {user.verified ? "Email verified" : "Verify your email"}

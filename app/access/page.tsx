@@ -1,4 +1,5 @@
 "use client";
+import { KeyRound, MailCheck } from "lucide-react";
 import { useState, useEffect } from "react";
 import { api, authEvents } from "../../lib/model";
 export default function Access() {
@@ -21,7 +22,10 @@ export default function Access() {
   const forgot = params?.has("forgot");
   return (
     <main className="container" style={{ maxWidth: 510 }}>
-      <section className="card p-4 mt-4">
+      <section className="card recovery p-3 p-md-4 mt-md-4">
+        <span className="avatar mb-3">
+          {forgot || reset ? <KeyRound /> : <MailCheck />}
+        </span>
         <h1>
           {forgot
             ? "Forgot password?"
@@ -29,6 +33,12 @@ export default function Access() {
               ? "Set a new password"
               : "Verify your email"}
         </h1>
+        {forgot && !done && (
+          <p className="text-secondary">
+            Enter the email you used to join SkillLoop to request a password
+            reset link.
+          </p>
+        )}
         {!done && params && (
           <form
             className="d-grid gap-3"
@@ -81,6 +91,8 @@ export default function Access() {
                 Email
                 <input
                   type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
                   name="email"
                   required
                   className="form-control"
@@ -104,16 +116,23 @@ export default function Access() {
               <p>Confirm that this address belongs to you.</p>
             )}
             <button disabled={busy} className="btn btn-primary">
-              {forgot
-                ? "Send reset link"
-                : reset
-                  ? "Save password"
-                  : "Verify email"}
+              {busy
+                ? "Please wait…"
+                : forgot
+                  ? "Send reset link"
+                  : reset
+                    ? "Save password"
+                    : "Verify email"}
             </button>
           </form>
         )}
         {msg && (
-          <p className="mt-3" role="status">
+          <p
+            className={
+              done ? "alert alert-success mt-3" : "alert alert-danger mt-3"
+            }
+            role={done ? "status" : "alert"}
+          >
             {msg}
           </p>
         )}

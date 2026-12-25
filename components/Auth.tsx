@@ -1,4 +1,5 @@
 "use client";
+import { Waves } from "./Art";
 import { FormEvent, useState, useEffect } from "react";
 import { Providers } from "./Extras";
 import { X } from "lucide-react";
@@ -97,14 +98,19 @@ export function Auth({
     }
   }
   return (
-    <form className="d-grid gap-3" onSubmit={submit}>
+    <form className="auth-form d-grid gap-3" onSubmit={submit}>
       <div className="d-flex align-items-center justify-content-between">
-        <h2 id="dialog-title">
-          {register ? "Join SkillLoop" : "Sign in to SkillLoop"}
-        </h2>
+        {close ? (
+          <h2 id="dialog-title">
+            {register ? "Join SkillLoop" : "Sign in to SkillLoop"}
+          </h2>
+        ) : (
+          <h1>{register ? "Join SkillLoop" : "Sign in to SkillLoop"}</h1>
+        )}
         {close && (
           <button
             type="button"
+            className="btn"
             aria-label="Close"
             onClick={close}
             disabled={busy}
@@ -124,6 +130,7 @@ export function Auth({
           <input
             className="form-control"
             name="email"
+            placeholder="you@example.com"
             type="email"
             required
             maxLength={254}
@@ -156,7 +163,7 @@ export function Auth({
         </button>
         <button
           type="button"
-          className="link-primary"
+          className="link-primary fw-semibold"
           onClick={() => {
             fail("");
             toggle(!register);
@@ -172,5 +179,21 @@ export function Auth({
         <Providers />
       </fieldset>
     </form>
+  );
+}
+
+export function SignInPanel({ expired }: { expired: boolean }) {
+  return (
+    <section className="card sign-in-panel">
+      <div className="sign-in-scene">
+        <Waves />
+        <p>
+          Share a skill.
+          <br />
+          Learn one in return.
+        </p>
+      </div>
+      <Auth expired={expired} done={() => location.reload()} />
+    </section>
   );
 }
