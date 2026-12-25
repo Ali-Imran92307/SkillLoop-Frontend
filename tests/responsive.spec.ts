@@ -20,7 +20,7 @@ for (const width of [375, 768, 1440]) {
       const trigger = page
         .getByRole("button", { name: "Propose trade" })
         .first();
-      await expect(trigger).toBeInViewport();
+      await expect(trigger).toBeInViewport({ ratio: 1 });
       await trigger.press("Enter");
       const dialog = page.getByRole("dialog");
       await expect(dialog).toContainText("Sara Ahmed");

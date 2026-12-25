@@ -45,12 +45,16 @@ export function Stats({ trust: t, open }: { trust: Trust; open?: () => void }) {
       <div className="metric">
         <Handshake />
         <strong>{t.completedTrades}</strong>
-        <span>Completed trades</span>
+        <span>
+          {t.completedTrades === 1 ? "Completed trade" : "Completed trades"}
+        </span>
       </div>
       <div className="metric">
         <Users />
         <strong>{t.directVouchers.length}</strong>
-        <span>Direct vouchers</span>
+        <span>
+          {t.directVouchers.length === 1 ? "Direct voucher" : "Direct vouchers"}
+        </span>
       </div>
     </section>
   );

@@ -116,15 +116,13 @@ export default function Listings({
   const items = mine || favorites ? rows : rows?.slice(0, pageSize);
   return (
     <>
-      <div className="d-flex gap-2 flex-wrap align-items-center justify-content-between mb-4">
-        <div>
-          <h1>Skill listings</h1>
-          <p className="mb-0 text-secondary">
-            {data.demo
-              ? "Browse public listings. Sign in to manage your own."
-              : "Find a skill to learn or share what you know."}
-          </p>
-        </div>
+      <div className="listing-heading">
+        <h1>Skill listings</h1>
+        <p className="mb-0 text-secondary">
+          {data.demo
+            ? "Browse public listings. Sign in to manage your own."
+            : "Find a skill to learn or share what you know."}
+        </p>
         <button
           className="btn btn-primary"
           onClick={() => (data.demo ? signIn() : open("new"))}

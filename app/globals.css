@@ -661,6 +661,27 @@ main p[role="status"]:not(.alert) {
     padding: var(--s3);
     gap: var(--s2);
   }
+  .match-filters .form-select {
+    font-size: var(--meta);
+    padding-left: var(--s2);
+    padding-right: var(--s6);
+    background-position: right 6px center;
+  }
+  .listing-heading {
+    margin-bottom: var(--s3);
+  }
+  .listing-heading h1 {
+    font-size: var(--heading);
+  }
+  .listing-heading p {
+    grid-column: 1/-1;
+    font-size: var(--meta);
+  }
+  .listing-heading button {
+    grid-row: 1;
+    font-size: var(--meta);
+    padding-inline: var(--s2);
+  }
   .match-filters label:first-child {
     grid-column: 1/-1;
   }
@@ -794,7 +815,21 @@ summary {
   color: var(--secondary);
 }
 @media (max-width: 540px) {
+  .personal .greeting p {
+    display: none;
+  }
+  .personal .greeting h1 {
+    margin-bottom: var(--s3);
+  }
+  .personal .section-title + .row .art {
+    display: none;
+  }
+  .personal .section-title {
+    margin: var(--s2) 0 var(--s1);
+  }
   .tools {
+    padding-block: var(--s1);
+    row-gap: 0;
     justify-content: start;
   }
   .tools :is(a, button) {
@@ -873,6 +908,23 @@ summary {
   }
 }
 
+.listing-heading {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: var(--s6);
+}
+.listing-heading h1 {
+  margin: 0;
+}
+.listing-heading p {
+  grid-column: 1;
+}
+.listing-heading button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
 .listing-search {
   padding: var(--s4);
   margin-bottom: var(--s6);
@@ -965,7 +1017,7 @@ summary {
     margin-bottom: var(--s4);
   }
   .listing-card .art {
-    height: 76px;
+    height: 64px;
   }
 }
 
@@ -1347,5 +1399,23 @@ summary {
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
+  }
+}
+
+@media (min-width: 992px) {
+  .personal .section-title + .row .art {
+    height: 80px;
+  }
+  .personal .section-title {
+    margin-top: var(--s3);
+    margin-bottom: var(--s2);
+  }
+  .personal .section-title + .row .card-body {
+    padding-block: var(--s4);
+  }
+}
+@media (max-width: 359px) {
+  .match-filters {
+    grid-template-columns: 1fr;
   }
 }

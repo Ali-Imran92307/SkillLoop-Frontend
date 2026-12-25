@@ -232,7 +232,13 @@ function Workspace({
           </div>
         </nav>
       </header>
-      <main className="container workspace" ref={content} tabIndex={-1}>
+      <main
+        className={
+          demo ? "container workspace" : "container workspace personal"
+        }
+        ref={content}
+        tabIndex={-1}
+      >
         {!tab && (
           <>
             <section className="greeting">
