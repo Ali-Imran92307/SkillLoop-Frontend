@@ -312,7 +312,7 @@ function Workspace({
                     type="search"
                     placeholder={
                       guest
-                        ? "Search skills, descriptions or tags"
+                        ? "Search skills or tags"
                         : "Search skills or members"
                     }
                   />

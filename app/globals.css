@@ -424,6 +424,7 @@ main p[role="status"]:not(.alert) {
   padding: var(--s8);
 }
 .greeting h1 {
+  text-wrap: balance;
   margin-bottom: var(--s1);
 }
 .greeting p {
