@@ -34,6 +34,7 @@ test("mobile listing recovery, unavailable location, empty results and map fallb
   await expect(page.getByText("Photography")).toBeVisible();
   await button(page, "Show map").click();
   await expect(page.getByText(/Map unavailable/)).toBeVisible();
+  await button(page, "Filters").click();
   await button(page, "Use my location").click();
   await expect(page.getByText(/Location unavailable/)).toBeVisible({
     timeout: 10000,

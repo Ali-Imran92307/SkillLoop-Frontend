@@ -85,7 +85,7 @@ export default function ListingDialog({
   return (
     <dialog
       ref={ref}
-      style={{ width: "min(560px,95vw)" }}
+      className="listing-dialog"
       aria-labelledby="listing-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -102,24 +102,43 @@ export default function ListingDialog({
                 : "New listing"
               : detail?.title}
         </h2>
-        <button aria-label="Close" disabled={busy} onClick={close}>
+        <button
+          className="btn"
+          aria-label="Close"
+          disabled={busy}
+          onClick={close}
+        >
           <X />
         </button>
       </div>
       {mode === "detail" && detail ? (
         <>
-          <p className="text-capitalize">
+          <p className="tag text-capitalize d-inline-block">
             {detail.type} · {detail.category} · {detail.status}
           </p>
           <p style={{ whiteSpace: "pre-wrap" }}>{detail.description}</p>
-          <p>{detail.tags.map((t) => "#" + t).join(" ")}</p>
-          <p>
-            <a className="link-primary" href={"/members/" + detail.owner}>
-              View profile
-            </a>{" "}
-            · Trust score {detail.trust} ·{" "}
-            {detail.lat == null ? "No location" : "Approximate area available"}
-          </p>
+
+          {detail.tags.length > 0 && (
+            <p className="text-secondary">
+              {detail.tags.map((t) => "#" + t).join(" ")}
+            </p>
+          )}
+          <div className="inset mb-3">
+            <div className="d-flex gap-2 align-items-center flex-wrap">
+              <a
+                className="link-primary fw-bold"
+                href={"/members/" + detail.owner}
+              >
+                View profile
+              </a>
+              <span className="score">Trust score {detail.trust}/100</span>
+            </div>
+            <small>
+              {detail.lat == null
+                ? "No location"
+                : "Approximate area available"}
+            </small>
+          </div>
           {!owner && <Favorite id={detail.id} changed={onFavorite} />}
           {!owner && detail.type === "offer" && <Book id={detail.id} />}
           {!owner && detail.type === "want" && (

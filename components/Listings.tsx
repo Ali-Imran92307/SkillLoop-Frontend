@@ -1,5 +1,12 @@
 import { useState, useEffect, FormEvent } from "react";
-import { MapPinned, Plus, Search, ShieldCheck, ArrowRight } from "lucide-react";
+import {
+  MapPinned,
+  SlidersHorizontal,
+  Plus,
+  Search,
+  ShieldCheck,
+  ArrowRight,
+} from "lucide-react";
 import { api, Data } from "../lib/model";
 import {
   Listing,
@@ -24,6 +31,7 @@ export default function Listings({
   signIn: () => void;
   changed: () => void;
 }) {
+  const [expanded, expand] = useState(false);
   const [favorites, favorite] = useState(false);
   const [mine, setMine] = useState(false),
     [map, setMap] = useState(false),
@@ -124,9 +132,10 @@ export default function Listings({
           <Plus size={18} /> New listing
         </button>
       </div>
-      <div className="d-flex flex-wrap gap-2 mb-3">
+      <div className="listing-tabs d-flex flex-wrap gap-2 mb-3">
         <button
           className={"btn " + (!mine && !favorites ? "btn-dark" : "btn-light")}
+          aria-pressed={!mine && !favorites}
           onClick={() => switchView(false)}
         >
           Browse
@@ -134,6 +143,7 @@ export default function Listings({
         {!data.demo && (
           <button
             className={"btn " + (mine ? "btn-dark" : "btn-light")}
+            aria-pressed={mine}
             onClick={() => switchView(true)}
           >
             My listings
@@ -141,6 +151,7 @@ export default function Listings({
         )}
         {!data.demo && (
           <button
+            aria-pressed={favorites}
             className={"btn " + (favorites ? "btn-dark" : "btn-light")}
             onClick={() => {
               switchView(false);
@@ -161,18 +172,25 @@ export default function Listings({
         )}
       </div>
       {!mine && !favorites && (
-        <form className="card p-3 mb-4" onSubmit={apply} onReset={reset}>
-          <div className="row g-2">
-            <div className="col-lg-5">
+        <form
+          className="card listing-search"
+          onSubmit={apply}
+          onReset={reset}
+          role="search"
+        >
+          <div className="quick-search">
+            <label>
+              Search listings
               <input
                 className="form-control"
                 name="keyword"
                 maxLength={120}
                 aria-label="Keyword"
-                placeholder="Search skills, descriptions or tags"
+                placeholder="Skill, description or tag"
               />
-            </div>
-            <div className="col-lg-2 col-5">
+            </label>
+            <label>
+              Listing type
               <select
                 className="form-select"
                 name="type"
@@ -182,51 +200,70 @@ export default function Listings({
                 <option value="offer">Offers</option>
                 <option value="want">Wants</option>
               </select>
-            </div>
-            <div className="col-lg-2 col-7">
+            </label>
+            <label>
+              Sort by
+              <select
+                className="form-select"
+                aria-label="Sort listings"
+                name="sort"
+              >
+                <option value="recent">Newest first</option>
+                <option value="nearest">Nearest first</option>
+              </select>
+            </label>
+          </div>
+          <div className="search-actions">
+            <button
+              type="button"
+              className="btn btn-outline-primary"
+              aria-expanded={expanded}
+              aria-controls="extra-filters"
+              onClick={() => expand(!expanded)}
+            >
+              <SlidersHorizontal size={16} /> Filters
+            </button>
+            <button type="reset" className="btn link-primary">
+              Reset
+            </button>
+            <button className="btn btn-primary">
+              <Search size={17} /> Search
+            </button>
+          </div>
+          <div id="extra-filters" className={expanded ? "expanded" : ""}>
+            <label>
+              Category
               <input
                 className="form-control"
                 name="category"
                 aria-label="Category"
                 maxLength={64}
-                placeholder="Category"
+                placeholder="e.g. Design"
               />
-            </div>
-            <div className="col-lg-3">
+            </label>
+            <label>
+              Tags
               <input
                 className="form-control"
                 name="tags"
                 aria-label="Tags"
-                placeholder="Tags, comma separated"
+                placeholder="Comma separated"
               />
-            </div>
-          </div>
-          <div className="d-flex flex-wrap gap-2 mt-2">
-            <select
-              className="form-select w-auto flex-fill"
-              aria-label="Sort listings"
-              name="sort"
-            >
-              <option value="recent">Newest first</option>
-              <option value="nearest">Nearest first</option>
-            </select>
-            <input
-              className="form-control w-auto flex-fill"
-              aria-label="Radius in km"
-              type="number"
-              name="radiusKm"
-              min="0.01"
-              step="0.01"
-              max="20016"
-              placeholder="Radius in km"
-            />
+            </label>
+            <label>
+              Radius in km
+              <input
+                className="form-control"
+                aria-label="Radius in km"
+                type="number"
+                name="radiusKm"
+                min="0.01"
+                step="0.01"
+                max="20016"
+                placeholder="Distance"
+              />
+            </label>
             <Location member={!data.demo} value={point} choose={choose} />
-            <button type="reset" className="btn link-primary">
-              Reset
-            </button>
-            <button className="btn btn-primary flex-grow-1">
-              <Search size={17} /> Search
-            </button>
           </div>
           {validation && (
             <small role="alert" className="text-danger mt-2">
@@ -253,11 +290,11 @@ export default function Listings({
       ) : !items ? (
         <Skeleton title="Loading listings…" />
       ) : !items.length ? (
-        <p className="card p-4">
+        <p role="status" className="card p-4">
           {favorites
             ? "No saved listings yet. Open a listing and select Save listing."
             : mine
-              ? "You have no listings yet."
+              ? "You have no listings yet. Choose New listing to share a skill."
               : "No listings found. Try changing the filters."}
         </p>
       ) : (
@@ -278,18 +315,16 @@ export default function Listings({
           <div className="row g-4">
             {items.map((item) => (
               <article key={item.id} className="col-md-6 col-lg-4">
-                <div className="card h-100 overflow-hidden">
+                <div className="card listing-card h-100 overflow-hidden">
                   <Illustration title={item.title} />
                   <div className="card-body d-flex flex-column gap-2">
-                    <div className="d-flex align-items-center gap-2">
-                      <span className="badge rounded-pill text-bg-light text-capitalize">
-                        {item.type}
-                      </span>
+                    <div className="d-flex flex-wrap align-items-center gap-2">
+                      <span className="tag text-capitalize">{item.type}</span>
                       <small>{item.category}</small>
                       {item.status === "draft" && <b>Draft</b>}
                       <span className="score">
                         <ShieldCheck size={16} />
-                        {item.trust}
+                        Trust {item.trust}/100
                       </span>
                     </div>
                     <h3>{item.title}</h3>
@@ -299,7 +334,7 @@ export default function Listings({
                         : item.description}
                     </p>
                     <small>{item.tags.map((t) => "#" + t).join(" ")}</small>
-                    <div className="d-flex align-items-center justify-content-between mt-auto">
+                    <div className="d-flex align-items-center justify-content-between mt-auto border-top pt-1">
                       <small>
                         {item.distanceKm != null
                           ? "≈ " + item.distanceKm + " km"
