@@ -110,7 +110,7 @@ export default function Conversation({
     }
   }
   return (
-    <section className="mt-3">
+    <section className="conversation mt-3">
       {active && online && !trade.credit && (
         <p className="rounded-3 bg-light p-2">
           <MapPin size={16} />{" "}
@@ -124,21 +124,24 @@ export default function Conversation({
         ref={scroll}
         role="log"
         aria-label="Messages"
-        className="d-flex flex-column gap-2 py-2"
-        style={{ maxHeight: 320, overflowY: "auto" }}
+        className="messages"
+        tabIndex={0}
       >
-        {!messages.length && <small>No messages yet.</small>}
+        {!messages.length && (
+          <small>
+            {active
+              ? "No messages yet. Introduce yourself or suggest a time to meet."
+              : "No messages in this trade."}
+          </small>
+        )}
         {messages.map((m) => (
           <div
             key={m.id}
-            className={
-              "p-2 px-3 rounded-4 " +
-              (m.sender === me
-                ? "align-self-end text-white bg-primary"
-                : "align-self-start bg-light")
-            }
-            style={{ maxWidth: "88%", whiteSpace: "pre-wrap" }}
+            className={"bubble " + (m.sender === me ? "mine" : "theirs")}
           >
+            <span className="visually-hidden">
+              {m.sender === me ? "You" : "Partner"}
+            </span>
             {m.attachment ? (
               <a
                 className="d-block text-reset"
@@ -159,7 +162,7 @@ export default function Conversation({
             ) : (
               <div>{m.body}</div>
             )}
-            <time className="small opacity-75" dateTime={m.created_at}>
+            <time className="small" dateTime={m.created_at}>
               {new Date(m.created_at).toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit",
@@ -169,7 +172,7 @@ export default function Conversation({
         ))}
       </div>
       {active ? (
-        <form className="d-flex mt-2 gap-2" onSubmit={send}>
+        <form className="composer" onSubmit={send}>
           <label
             className="btn btn-outline-primary px-2 align-content-center"
             title="Attach JPG, PNG, PDF or text up to 5 MB"

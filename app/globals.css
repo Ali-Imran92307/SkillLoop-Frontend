@@ -1110,3 +1110,125 @@ summary {
     font-size: var(--meta);
   }
 }
+
+.text-bg-primary {
+  background: var(--brand) !important;
+  color: var(--on-brand) !important;
+}
+.trade-tabs,
+.trade-list {
+  display: flex;
+  gap: var(--s2);
+}
+.trade-list {
+  flex-direction: column;
+  overflow: auto;
+  max-height: 52vh;
+  padding: var(--s1);
+}
+.trade-list button {
+  flex: none;
+}
+.trade-list button[aria-pressed="true"] {
+  background: var(--mint);
+  box-shadow: inset 4px 0 var(--brand);
+}
+.trade-list button:hover {
+  border-color: var(--brand);
+}
+.trade-pair {
+  display: grid;
+  align-items: center;
+  gap: var(--s3);
+  grid-template-columns: 1fr auto 1fr;
+  background: var(--canvas);
+  padding: var(--s4);
+  border-radius: var(--radius);
+}
+.trade-arrow {
+  color: var(--brand);
+}
+.trade-skill h2 {
+  margin-top: var(--s1);
+}
+.empty-trades {
+  padding: var(--s12) var(--s4);
+  text-align: center;
+  align-items: center;
+  gap: var(--s3);
+}
+.empty-trades svg {
+  color: var(--brand);
+}
+.empty-trades p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--secondary);
+}
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--panel);
+  max-height: 360px;
+  overflow: auto;
+}
+.bubble {
+  max-width: 88%;
+  white-space: pre-wrap;
+  padding: var(--s2) var(--s4);
+  border-radius: var(--panel);
+  background: var(--canvas);
+}
+.bubble time {
+  display: block;
+  text-align: right;
+  font-size: 0.8125rem;
+}
+.bubble.mine {
+  background: var(--brand);
+  color: var(--on-brand);
+  align-self: end;
+  border-bottom-right-radius: var(--s1);
+  --focus: var(--on-brand);
+}
+.bubble.theirs {
+  align-self: start;
+  border-bottom-left-radius: var(--s1);
+}
+.composer {
+  display: grid;
+  grid-template-columns: 44px 1fr 48px;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+.composer .btn {
+  padding: 0;
+}
+@media (max-width: 600px) {
+  .trade-heading .btn,
+  .trade-tabs .btn {
+    padding-inline: var(--s2);
+    font-size: var(--meta);
+  }
+  .trade-tabs .btn {
+    flex: auto;
+  }
+  .trade-tabs {
+    gap: var(--s1);
+  }
+  .trade-list {
+    max-height: 210px;
+  }
+  .trade-pair {
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+    gap: var(--s2);
+  }
+  .trade-arrow {
+    transform: rotate(90deg);
+  }
+}

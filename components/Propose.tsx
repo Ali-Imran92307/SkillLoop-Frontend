@@ -74,16 +74,23 @@ export default function Propose({
     >
       <div className="d-flex justify-content-between mb-4">
         <h2 id="new-trade">New proposal</h2>
-        <button aria-label="Close" disabled={busy} onClick={close}>
+        <button
+          className="btn"
+          aria-label="Close"
+          disabled={busy}
+          onClick={close}
+        >
           <X />
         </button>
       </div>
       {!options ? (
         !error && <p role="status">Loading listings…</p>
       ) : !options.offers.length ? (
-        <p>Publish an offer in Listings before proposing a trade.</p>
+        <p role="status">
+          Publish an offer in Listings before proposing a trade.
+        </p>
       ) : !options.wants.length ? (
-        <p>No requests from other members yet.</p>
+        <p role="status">No requests from other members yet.</p>
       ) : (
         <form className="d-grid gap-3" onSubmit={submit}>
           <label>
@@ -122,10 +129,16 @@ export default function Propose({
           </label>
           <label>
             Message (optional)
-            <textarea name="note" maxLength={1000} className="form-control" />
+            <textarea
+              rows={3}
+              placeholder="Introduce yourself and suggest a time."
+              name="note"
+              maxLength={1000}
+              className="form-control"
+            />
           </label>
           <button className="btn btn-primary" disabled={busy}>
-            Send proposal
+            {busy ? "Sending…" : "Send proposal"}
           </button>
         </form>
       )}

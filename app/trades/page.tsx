@@ -221,9 +221,9 @@ function Inbox({ me }: { me: string }) {
   }
   return (
     <>
-      <div className="d-flex flex-wrap gap-2 align-items-center my-4">
+      <div className="trade-heading d-flex flex-wrap gap-2 align-items-center mb-4">
         <h1 className="me-auto mb-0">Trades</h1>
-        <small className={online ? "text-success" : "text-secondary"}>
+        <small className={online ? "tag" : "text-secondary"} aria-live="polite">
           {online ? "Live" : "Connecting…"}
         </small>
         <button
@@ -308,7 +308,7 @@ function Inbox({ me }: { me: string }) {
             })}
         </section>
       )}
-      <div className="d-flex gap-2 flex-wrap mb-3">
+      <div className="trade-tabs mb-3">
         {(["Incoming", "Sent", "Active", "Past"] as Box[]).map((name) => (
           <button
             key={name}
@@ -328,14 +328,23 @@ function Inbox({ me }: { me: string }) {
       {!trades ? (
         !error && <p role="status">Loading exchanges…</p>
       ) : !list.length ? (
-        <p className="card p-4">No {tab.toLowerCase()} trades yet.</p>
+        <section className="card empty-trades" role="status">
+          <ArrowRightLeft size={28} aria-hidden />
+          <h2>No {tab.toLowerCase()} trades yet.</h2>
+          <p>
+            {tab === "Incoming"
+              ? "Requests from other members will appear here. You can also start a new proposal."
+              : tab === "Active"
+                ? "Accepted trades appear here, with a conversation and scheduling options."
+                : tab === "Sent"
+                  ? "Choose New proposal to offer a skill in response to a request."
+                  : "Completed and closed exchanges will appear here."}
+          </p>
+        </section>
       ) : (
         <div className="row g-3">
           <div className="col-lg-4">
-            <div
-              className="d-grid gap-2 overflow-auto"
-              style={{ maxHeight: "45vh" }}
-            >
+            <div className="trade-list">
               {list.map((t) => (
                 <button
                   className={
@@ -343,6 +352,7 @@ function Inbox({ me }: { me: string }) {
                     (t.id === current?.id ? "border-primary" : "")
                   }
                   key={t.id}
+                  aria-pressed={t.id === current?.id}
                   onClick={() => open(t)}
                 >
                   <strong>{t.offer_title}</strong>
@@ -369,10 +379,10 @@ function Inbox({ me }: { me: string }) {
                   >
                     Partner profile
                   </a>
-                  <b className="text-capitalize">{current.status}</b>
+                  <b className="tag text-capitalize">{current.status}</b>
                 </div>
-                <div className="row align-items-center g-2">
-                  <div className="col-5">
+                <div className="trade-pair">
+                  <div className="trade-skill">
                     <small>
                       {current.credit
                         ? "Skill session"
@@ -382,10 +392,10 @@ function Inbox({ me }: { me: string }) {
                     </small>
                     <h2 className="fs-5">{current.offer_title}</h2>
                   </div>
-                  <div className="col-2 text-center">
+                  <div className="trade-arrow">
                     <ArrowRightLeft size={18} />
                   </div>
-                  <div className="col-5">
+                  <div className="trade-skill">
                     <small>
                       {current.credit
                         ? me === current.sender
@@ -398,7 +408,7 @@ function Inbox({ me }: { me: string }) {
                     <h2 className="fs-5">{current.want_title}</h2>
                   </div>
                 </div>
-                {current.note && <p className="mt-3">{current.note}</p>}
+                {current.note && <p className="mt-3 mb-0">{current.note}</p>}
                 {current.credit && (
                   <small className="mt-2">
                     The learner confirms completion to release the reserved
