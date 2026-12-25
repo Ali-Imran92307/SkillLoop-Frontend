@@ -95,11 +95,14 @@ dialog {
   font-size: 0.94rem;
   text-decoration: none;
 }
-.navbar :is(a, button):hover,
-.navbar :is(a, button)[aria-current],
+.navbar :is(a, button):not(.btn):hover,
 .theme-switch {
+  color: var(--ink);
+  background: var(--subtle);
+}
+.navbar :is(a, button)[aria-current] {
   color: var(--brand);
-  background-color: var(--mint);
+  background-color: var(--selected);
 }
 .navbar [aria-current] {
   font-weight: 750;
@@ -111,7 +114,7 @@ dialog {
   padding: 0;
   justify-content: center;
   border: 0;
-  color: var(--brand);
+  color: var(--ink);
   flex-shrink: 0;
 }
 .theme-switch {
@@ -121,8 +124,8 @@ dialog {
 .avatar {
   display: grid;
   place-items: center;
-  background: var(--mint);
-  color: var(--brand);
+  background: var(--subtle);
+  color: var(--ink);
   font-size: var(--meta);
   font-weight: 750;
   width: 40px;
@@ -136,12 +139,18 @@ dialog {
 .tag {
   font-weight: 700;
   font-size: var(--meta);
-  color: var(--brand);
-  background: var(--mint);
+  color: var(--secondary);
+  background: var(--subtle);
   border-radius: var(--pill);
   padding: var(--s1) var(--s3);
 }
+.score svg {
+  color: var(--brand);
+}
 .score {
+  background: transparent;
+  color: var(--ink);
+  padding-inline-end: 0;
   margin-left: auto;
   gap: var(--s1);
   white-space: nowrap;
@@ -159,21 +168,21 @@ dialog {
 .btn-primary,
 .btn-outline-primary,
 .btn-dark {
-  --bs-btn-color: var(--on-brand);
-  --bs-btn-bg: var(--brand);
-  --bs-btn-border-color: var(--brand);
-  --bs-btn-hover-color: var(--on-brand);
-  --bs-btn-hover-bg: var(--brand-hover);
-  --bs-btn-hover-border-color: var(--brand-hover);
-  --bs-btn-active-bg: var(--brand-hover);
-  --bs-btn-active-color: var(--on-brand);
-  --bs-btn-active-border-color: var(--brand-hover);
-  --bs-btn-disabled-bg: var(--brand);
-  --bs-btn-disabled-border-color: var(--brand);
-  --bs-btn-disabled-color: var(--on-brand);
+  --bs-btn-color: var(--on-action);
+  --bs-btn-bg: var(--action);
+  --bs-btn-border-color: var(--action);
+  --bs-btn-hover-color: var(--on-action);
+  --bs-btn-hover-bg: var(--action-hover);
+  --bs-btn-hover-border-color: var(--action-hover);
+  --bs-btn-active-bg: var(--action-hover);
+  --bs-btn-active-color: var(--on-action);
+  --bs-btn-active-border-color: var(--action-hover);
+  --bs-btn-disabled-bg: var(--action);
+  --bs-btn-disabled-border-color: var(--action);
+  --bs-btn-disabled-color: var(--on-action);
 }
 .btn-outline-primary {
-  --bs-btn-color: var(--brand);
+  --bs-btn-color: var(--ink);
   --bs-btn-border-color: var(--control);
   --bs-btn-bg: var(--surface);
 }
@@ -215,8 +224,8 @@ label :is(.form-control, .form-select) {
   box-shadow: none;
 }
 .form-check-input:checked {
-  background-color: var(--brand);
-  border-color: var(--brand);
+  background-color: var(--action);
+  border-color: var(--action);
 }
 body :focus-visible,
 label:has(input.visually-hidden:focus-visible) {
@@ -246,7 +255,7 @@ dialog {
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: #052b26a6;
+  background: var(--veil);
 }
 html:has(dialog[open]) {
   overflow: hidden;
@@ -267,8 +276,8 @@ main div[role="alert"]:not(.alert) {
   border-radius: var(--radius);
 }
 main p[role="status"]:not(.alert) {
-  background: var(--mint);
-  color: var(--brand);
+  background: var(--subtle);
+  color: var(--ink);
   padding: var(--s4);
   border-radius: var(--radius);
 }
@@ -327,8 +336,9 @@ main p[role="status"]:not(.alert) {
 }
 
 .greeting {
-  background: var(--pine);
-  color: white;
+  background: var(--banner);
+  color: var(--ink);
+  border: 1px solid var(--line);
   isolation: isolate;
   border-radius: var(--panel);
   position: relative;
@@ -339,7 +349,7 @@ main p[role="status"]:not(.alert) {
   margin-bottom: var(--s1);
 }
 .greeting p {
-  color: #d7f2e7;
+  color: var(--banner-text);
   margin-bottom: var(--s6);
 }
 .waves {
@@ -357,44 +367,43 @@ main p[role="status"]:not(.alert) {
   align-items: center;
   gap: var(--s2);
 }
+
 .hero-actions {
   gap: var(--s4);
-  --focus: white;
 }
 .hero-actions form {
   flex: 1;
   max-width: 480px;
-  background: white;
-  color: var(--pine);
+  background: var(--surface);
+  border: 1px solid var(--control);
+  color: var(--secondary);
   border-radius: var(--radius);
   padding: var(--s1) var(--s1) var(--s1) var(--s4);
+  box-shadow: var(--shadow);
 }
 .hero-actions input {
   flex: 1;
   min-width: 0;
   border: none;
-  background: white;
-  color: var(--pine);
-  color-scheme: light;
-  --focus: var(--pine);
+  background: transparent;
+  color: var(--ink);
 }
-.hero-actions form button {
-  background: var(--highlight);
-  color: var(--pine);
-  --focus: var(--pine);
+.hero-actions input::placeholder {
+  color: var(--secondary);
+  opacity: 1;
+}
+.hero-actions form .btn {
   border-radius: 7px;
 }
-.hero-actions form button:hover {
-  background: #dcffbe;
-}
 .discover {
-  background: var(--pine);
-  color: white;
-  border: 1px solid #ffffff94;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--control);
 }
 .discover:hover {
-  background: white;
-  color: var(--pine);
+  color: var(--brand);
+  background: var(--selected);
+  border-color: var(--brand);
 }
 .stats {
   margin-top: var(--s4);
@@ -422,8 +431,8 @@ main p[role="status"]:not(.alert) {
 }
 .metric > svg {
   grid-row: span 2;
-  background: var(--mint);
-  color: var(--brand);
+  background: var(--subtle);
+  color: var(--ink);
   padding: var(--s3);
   width: 48px;
   height: 48px;
@@ -467,7 +476,7 @@ main p[role="status"]:not(.alert) {
 }
 @media (max-width: 991px) {
   .waves {
-    opacity: 0.45;
+    opacity: 0.32;
     width: 55%;
   }
   .metric {
@@ -491,7 +500,7 @@ main p[role="status"]:not(.alert) {
   }
   .waves {
     width: 100%;
-    opacity: 0.22;
+    opacity: 0.16;
   }
   .greeting p {
     font-size: var(--meta);
@@ -566,7 +575,7 @@ main p[role="status"]:not(.alert) {
 .graph b,
 .graph strong {
   display: inline-block;
-  background: var(--mint);
+  background: var(--subtle);
   border-radius: 20px;
   padding: 10px 14px;
   margin: 6px;
@@ -596,8 +605,8 @@ main p[role="status"]:not(.alert) {
   margin-bottom: var(--s3);
 }
 .match-meta span {
-  background: var(--mint);
-  color: var(--brand);
+  background: var(--subtle);
+  color: var(--ink);
   font-size: var(--meta);
   padding: var(--s1) var(--s2);
   border-radius: var(--radius);
@@ -699,7 +708,7 @@ main p[role="status"]:not(.alert) {
     font-size: 0.94rem;
   }
   .score {
-    padding: var(--s1) var(--s2);
+    padding: var(--s1) 0;
     font-size: 0.8125rem;
   }
 }
@@ -728,7 +737,7 @@ summary {
   padding: 10px 12px;
   font-size: 0.92rem;
   font-weight: 650;
-  color: var(--brand);
+  color: var(--ink);
   text-decoration: none;
   border-radius: 10px;
 }
@@ -738,7 +747,7 @@ summary {
 }
 .tools :is(a, button):hover,
 .tools button[aria-expanded="true"] {
-  background: var(--mint);
+  background: var(--subtle);
 }
 .achievement {
   display: flex;
@@ -751,8 +760,8 @@ summary {
   height: 100%;
 }
 .earned {
-  color: var(--brand);
-  background: var(--mint);
+  color: var(--ink);
+  background: var(--subtle);
 }
 .earned svg {
   color: var(--warning);
@@ -784,10 +793,10 @@ summary {
   gap: 5px;
 }
 .suggestions button:hover {
-  border-color: #599485;
+  border-color: var(--brand);
 }
 .space {
-  background: radial-gradient(circle at center, #196257, #082e2d);
+  background: radial-gradient(circle at center, var(--graph), var(--navy));
   width: 100%;
   border-radius: 18px;
   touch-action: none;
@@ -808,7 +817,7 @@ summary {
   border-radius: 8px;
 }
 .month button:enabled {
-  background: #0a6053;
+  background: var(--action);
   color: white;
 }
 .month button:disabled {
@@ -853,9 +862,9 @@ summary {
   border-radius: 18px;
   background: linear-gradient(
     100deg,
-    #829b941c 30%,
-    #8cafaa40 50%,
-    #829b941c 70%
+    #8494ad1c 30%,
+    #95a4bd40 50%,
+    #8494ad1c 70%
   );
   background-size: 250% 100%;
   animation: shimmer 1.6s infinite linear;
@@ -987,7 +996,7 @@ summary {
     display: block;
   }
   .search-actions button[aria-expanded="true"] {
-    background: var(--mint);
+    background: var(--subtle);
     color: var(--brand);
   }
   #extra-filters:not(.expanded) {
@@ -1024,24 +1033,24 @@ summary {
 .map-frame {
   border-radius: var(--panel);
   border: 1px solid var(--line);
-  background: var(--mint);
+  background: var(--subtle);
 }
 .map-layout {
   --map-height: clamp(400px, 66vh, 720px);
 }
 .map-pin {
-  background: var(--pine);
+  background: var(--navy);
   color: white;
   width: 44px;
   height: 44px;
 }
 .map-pin:hover,
 .map-pin:focus-visible {
-  background: var(--highlight);
-  color: var(--pine);
+  background: var(--warm);
+  color: var(--navy);
 }
 .mapboxgl-ctrl {
-  color: var(--pine);
+  color: var(--navy);
 }
 #area-list {
   scroll-margin-top: var(--s4);
@@ -1063,7 +1072,7 @@ summary {
 }
 .areas button:hover,
 .areas button:focus-visible {
-  background: var(--mint);
+  background: var(--subtle);
   border-radius: var(--radius);
 }
 .areas button svg {
@@ -1097,8 +1106,8 @@ summary {
   min-width: var(--target);
   min-height: var(--target);
   border-radius: var(--radius);
-  background: var(--mint);
-  color: var(--brand);
+  background: var(--subtle);
+  color: var(--ink);
 }
 .space [role="button"]:focus-visible {
   --focus: white;
@@ -1164,8 +1173,8 @@ summary {
 }
 
 .text-bg-primary {
-  background: var(--brand) !important;
-  color: var(--on-brand) !important;
+  background: var(--action) !important;
+  color: var(--on-action) !important;
 }
 .trade-tabs,
 .trade-list {
@@ -1182,7 +1191,7 @@ summary {
   flex: none;
 }
 .trade-list button[aria-pressed="true"] {
-  background: var(--mint);
+  background: var(--selected);
   box-shadow: inset 4px 0 var(--brand);
 }
 .trade-list button:hover {
@@ -1240,11 +1249,10 @@ summary {
   font-size: 0.8125rem;
 }
 .bubble.mine {
-  background: var(--brand);
-  color: var(--on-brand);
+  background: var(--selected);
+  color: var(--ink);
   align-self: end;
   border-bottom-right-radius: var(--s1);
-  --focus: var(--on-brand);
 }
 .bubble.theirs {
   align-self: start;
@@ -1289,8 +1297,8 @@ summary {
   max-width: 760px;
 }
 .settings .verification {
-  background: var(--mint);
-  color: var(--brand);
+  background: var(--subtle);
+  color: var(--ink);
 }
 .sign-in-panel {
   max-width: 960px;
@@ -1304,10 +1312,10 @@ summary {
   align-content: center;
 }
 .sign-in-scene {
-  background: var(--pine);
+  background: var(--banner);
   isolation: isolate;
   position: relative;
-  color: white;
+  color: var(--ink);
   padding: var(--s8);
 }
 .sign-in-scene p {

@@ -118,7 +118,7 @@ export default function TrustSpace({
                 <g
                   key={e.a + e.b}
                   transform={`translate(${a.x} ${a.y}) rotate(${(angle * 180) / Math.PI})`}
-                  fill={active ? "#f9dc86" : "#77c7b5"}
+                  fill={active ? "var(--warm)" : "var(--graph-link)"}
                   opacity={active ? 1 : 0.65}
                 >
                   <rect
@@ -147,16 +147,16 @@ export default function TrustSpace({
                   r={p.size}
                   fill={
                     p.id === selected
-                      ? "#cafa97"
+                      ? "var(--node-selected)"
                       : p.id === me
-                        ? "#ffd887"
-                        : "#d9f7ef"
+                        ? "var(--warm)"
+                        : "var(--node)"
                   }
-                  stroke="#144e49"
+                  stroke="var(--graph)"
                   strokeWidth="3"
                 />
                 <text
-                  fill="#083932"
+                  fill="var(--navy)"
                   textAnchor="middle"
                   y="5"
                   fontSize={Math.min(14, p.size * 0.8)}

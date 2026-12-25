@@ -269,7 +269,7 @@ function Workspace({
                     placeholder="Search skills or members"
                   />
                   <button
-                    className="btn"
+                    className="btn btn-primary"
                     type="submit"
                     aria-label="Search matches"
                   >

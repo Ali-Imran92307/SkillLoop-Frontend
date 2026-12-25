@@ -40,38 +40,38 @@ export function Waves() {
     >
       <defs>
         <linearGradient id={id + "sky"} x2="0" y2="1">
-          <stop stopColor="#58b6a9" />
-          <stop offset=".54" stopColor="#f8e6ae" />
-          <stop offset="1" stopColor="#6cb9a7" />
+          <stop stopColor="var(--sky)" />
+          <stop offset=".54" stopColor="var(--horizon)" />
+          <stop offset="1" stopColor="var(--sky)" />
         </linearGradient>
         <linearGradient id={id + "fade"}>
-          <stop stopColor="#093e38" />
-          <stop offset=".28" stopColor="#093e38" stopOpacity=".87" />
-          <stop offset=".68" stopColor="#093e38" stopOpacity="0" />
+          <stop stopColor="var(--banner)" />
+          <stop offset=".25" stopColor="var(--banner)" stopOpacity=".94" />
+          <stop offset=".7" stopColor="var(--banner)" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={id + "lake"} x2="0" y2="1">
-          <stop stopColor="#e9e5ae" />
-          <stop offset="1" stopColor="#419b94" />
+          <stop stopColor="var(--horizon)" />
+          <stop offset="1" stopColor="var(--lake)" />
         </linearGradient>
       </defs>
       <path fill={`url(#${id}sky)`} d="M0 0h620v230H0z" />
       <circle cx="443" cy="85" r="69" fill="#ffe8a5" opacity=".16" />
-      <circle cx="443" cy="85" r="41" fill="#fff3bd" />
+      <circle cx="443" cy="85" r="41" fill="var(--sun)" />
       <path
         fill="#fff6cb"
         opacity=".55"
         d="M250 62l155-2-37-3-38 1-26-6-10 5zM483 41l101-2-33-3-12-5-13 6z"
       />
       <path
-        fill="#89bb9a"
+        fill="var(--peak)"
         d="M120 121l150-54 68 40 30-9 40 18 56-19 21 5 40-23 95 19v80H120z"
       />
       <path
-        fill="#4a9a89"
+        fill="var(--ridge)"
         d="M100 48l151 8 39 26 53 13 35 26 36 12 60-6 38-25 35-10 73-56v135H100z"
       />
       <path
-        fill="#24756b"
+        fill="var(--valley)"
         d="M0 102l185-59 70 41 45 12 66 43 53 7 71-16 59-26 71-19v98H0z"
       />
       <path fill={`url(#${id}lake)`} d="M209 148h411v82H209z" />
@@ -81,17 +81,25 @@ export function Waves() {
         d="M411 151h74l-43 3 26 3-63 2 27-5zm-21 13h74l-27 3 44 2h-65l18-3zm-32 12h67l-27 2h-40zm91 1h40l-26 2z"
       />
       <path
-        fill="#12584e"
+        fill="var(--shore)"
         d="M0 77l241 26 107 42 43 9-129 12L0 222zM620 93l-110 51-42 13 152 8z"
       />
-      {forest(460, 630, 72, "#12584e", 155, 41, 41)}
-      {forest(360, 632, 68, "#0b4943", 225, 64, 67)}
-      <path fill="#0b4943" d="M620 145Q502 180 466 183t-137 47h291z" />
-      <path fill="#093e38" d="M0 96l256 25 87 46 77 19-101 11 77 33H0z" />
-      {forest(395, 620, 42, "#093e38", 244, 120, 35)}
-      {forest(535, 640, 15, "#052e2d", 243, 170, 28)}
-      <path fill="#052e2d" d="M380 230q103-32 240-30v30z" />
-      <g fill="none" stroke="#164f48" strokeWidth="1.8" strokeLinecap="round">
+      {forest(460, 630, 72, "var(--shore)", 155, 41, 41)}
+      {forest(360, 632, 68, "var(--forest)", 225, 64, 67)}
+      <path fill="var(--forest)" d="M620 145Q502 180 466 183t-137 47h291z" />
+      <path
+        fill="var(--shadow-forest)"
+        d="M0 96l256 25 87 46 77 19-101 11 77 33H0z"
+      />
+      {forest(395, 620, 42, "var(--shadow-forest)", 244, 120, 35)}
+      {forest(535, 640, 15, "var(--navy)", 243, 170, 28)}
+      <path fill="var(--navy)" d="M380 230q103-32 240-30v30z" />
+      <g
+        fill="none"
+        stroke="var(--navy)"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      >
         <path d="M360 53q7 0 10 5 4-7 11-8M392 34q5 0 7 4 2-5 7-5M385 68q4 0 6 3 2-4 6-4" />
       </g>
       <path fill={`url(#${id}fade)`} d="M0 0h620v230H0z" />
@@ -139,9 +147,9 @@ function Camera() {
 function Laptop({ sql }: { sql: boolean }) {
   return (
     <g transform="rotate(-6 180 70)">
-      <rect x="109" y="19" width="143" height="97" rx="9" fill="#453c73" />
-      <rect x="113" y="19" width="143" height="97" rx="9" fill="#211f3b" />
-      <rect x="120" y="26" width="129" height="81" rx="5" fill="#39375e" />
+      <rect x="109" y="19" width="143" height="97" rx="9" fill="#435470" />
+      <rect x="113" y="19" width="143" height="97" rx="9" fill="#182134" />
+      <rect x="120" y="26" width="129" height="81" rx="5" fill="#2d405b" />
       {[0, 1, 2].map((i) => (
         <circle
           key={i}
@@ -159,19 +167,19 @@ function Laptop({ sql }: { sql: boolean }) {
           width={w}
           height="4"
           rx="2"
-          fill={["#cbabff", "#76dfcd", "#ffb083"][i % 3]}
+          fill={["#abd0ff", "#e3ebf8", "#ffb083"][i % 3]}
         />
       ))}
       <path fill="#f6f1ff" d="M92 110h181l-13 10H106z" />
-      <path fill="#70649c" d="M106 120h154l-9 4H114z" />
+      <path fill="#6a80a1" d="M106 120h154l-9 4H114z" />
       <g transform="translate(222 51) rotate(13)">
-        <rect width="61" height="43" rx="9" fill="#a0f5cb" />
+        <rect width="61" height="43" rx="9" fill="#ffcf87" />
         {sql ? (
           <Database x="18" y="8" size={26} color="#233a41" />
         ) : (
           <path
             d="M20 14l-9 8 9 8m21-16 9 8-9 8M34 10l-7 24"
-            stroke="#224643"
+            stroke="#27334a"
             fill="none"
             strokeWidth="4"
             strokeLinecap="round"
@@ -213,11 +221,11 @@ function Guitar() {
 function Design() {
   return (
     <g transform="rotate(-8 180 70)">
-      <rect x="117" y="18" width="126" height="107" rx="10" fill="#185b52" />
+      <rect x="117" y="18" width="126" height="107" rx="10" fill="#384767" />
       <rect x="111" y="14" width="126" height="107" rx="10" fill="#fffcdf" />
-      <path d="M111 34h126" stroke="#c3d1b6" strokeWidth="2" />
+      <path d="M111 34h126" stroke="#cad0df" strokeWidth="2" />
       {[0, 1, 2].map((i) => (
-        <circle key={i} cx={122 + i * 8} cy="24" r="2.5" fill="#267263" />
+        <circle key={i} cx={122 + i * 8} cy="24" r="2.5" fill="#58678c" />
       ))}
       <path fill="#ff7356" d="M127 47h37v37h-37z" />
       <circle cx="164" cy="82" r="21" fill="#ffc446" />
@@ -247,13 +255,13 @@ export function Illustration({ title }: { title: string }) {
     /music|piano/i,
   ].findIndex((r) => r.test(title));
   const [bg, accent] = [
-    ["#ffb59a", "#e87859"],
-    ["#c6baff", "#9782dc"],
-    ["#ffd783", "#e59539"],
-    ["#a5dfcb", "#53ad99"],
-    ["#b1dcff", "#6da3cd"],
-    ["#f6c6df", "#db80ae"],
-  ][kind] ?? ["#f5cf94", "#dca76b"];
+    ["#f5ded3", "#d89a84"],
+    ["#d9e4f4", "#8ea8cf"],
+    ["#f8e9c9", "#cf9653"],
+    ["#e6e1ef", "#9993b5"],
+    ["#d5e5ee", "#86a8bf"],
+    ["#f4dfe4", "#c38b9c"],
+  ][kind] ?? ["#ede6d9", "#bf9867"];
   const Icon = kind === 4 ? Languages : kind === 5 ? Music : Palette;
   return (
     <div className="art" style={{ background: bg }} aria-hidden>
