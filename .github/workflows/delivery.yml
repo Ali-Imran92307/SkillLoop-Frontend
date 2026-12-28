@@ -36,7 +36,7 @@ jobs:
           image=skillloop-frontend:"$GITHUB_SHA"
           docker run -d --name web -p 127.0.0.1:3100:3100 "$image"
           trap 'docker logs web' EXIT
-          curl -fsS --retry 15 --retry-delay 2 --retry-connrefused http://127.0.0.1:3100/ -o /tmp/home
+          curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://127.0.0.1:3100/ -o /tmp/home
           grep -q 'SkillLoop' /tmp/home
           curl -fsS http://127.0.0.1:3100/trades -o /dev/null
           curl -fsS http://127.0.0.1:3100/account -o /dev/null
