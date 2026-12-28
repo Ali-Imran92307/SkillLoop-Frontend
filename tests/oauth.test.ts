@@ -68,3 +68,34 @@ test("Docker OAuth rejects non-local or malformed redirect hosts", async () => {
     assert.equal(response.headers.has("location"), false);
   }
 });
+
+test("Public OAuth enforces the configured host and HTTPS cookies", async (t) => {
+  const host = "skills.example.org";
+  const origin = "https://" + host;
+  const callback = origin + "/api/oauth/github/callback";
+  const prior = process.env.SKILLLOOP_PUBLIC_ORIGIN;
+  process.env.SKILLLOOP_PUBLIC_ORIGIN = origin;
+  t.after(() => {
+    if (prior === undefined) delete process.env.SKILLLOOP_PUBLIC_ORIGIN;
+    else process.env.SKILLLOOP_PUBLIC_ORIGIN = prior;
+  });
+  t.mock.method(global, "fetch", async () =>
+    Response.json({
+      providers: [{ provider: "github", id: "mock", callback }],
+    }),
+  );
+  const start = (host: string) =>
+    GET(
+      new NextRequest("http://0.0.0.0:8080/api/oauth/github/start", {
+        headers: { host },
+      }),
+      { params: Promise.resolve({ provider: "github", step: "start" }) },
+    );
+  assert.equal((await start("wrong.example.org")).status, 400);
+  const r = await start(host);
+  assert.equal(
+    new URL(r.headers.get("location")!).searchParams.get("redirect_uri"),
+    callback,
+  );
+  assert.equal(r.cookies.get("skillloop_oauth_github")?.secure, true);
+});

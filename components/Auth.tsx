@@ -125,6 +125,14 @@ export function Auth({
         </p>
       )}
       <fieldset disabled={busy} className="d-grid gap-3">
+        <Providers />
+        {process.env.NEXT_PUBLIC_TEST_MAIL === "1" && (
+          <small className="text-secondary">
+            New here? Use GitHub or Google to verify your email and start
+            trades. Password sign-up supports browsing, but public verification
+            and reset emails are unavailable.
+          </small>
+        )}
         <label>
           Email
           <input
@@ -176,7 +184,6 @@ export function Auth({
             Forgot password?
           </a>
         )}
-        <Providers />
       </fieldset>
     </form>
   );

@@ -51,3 +51,7 @@ The /api/live route needs a long-running Next.js Node server. It uses the HTTP-o
 The LOCAL_INTEGRATION suite uses isolated browser contexts and disposable database records for two participants and an outsider. It exercises role checks, meetup access, offline recovery, chat closure, read status and duplicate vouches.
 
 To exercise live Mapbox search and tile loading, set MAPBOX_LIVE=1 alongside LOCAL_INTEGRATION=1 before running the browser tests with WebGL enabled. This test uses the configured public token and a disposable listing.
+
+## Public deployment
+
+The companion backend repository contains the combined Railway Docker build in deploy/railway. Its launcher sets SKILLLOOP_PUBLIC_ORIGIN to the exact public HTTPS origin for OAuth, secure cookies and write requests. Leave it unset for local development. Set NEXT_PUBLIC_TEST_MAIL=1 at build time when email delivery is restricted to the test inbox. New members should choose Google or GitHub before registering a password with the same email. OAuth accounts are separate and existing password accounts are not linked automatically.

@@ -14,6 +14,8 @@ async function handle(req: NextRequest, ctx: Context) {
   if (
     !read &&
     (!origin ||
+      (!!process.env.SKILLLOOP_PUBLIC_ORIGIN &&
+        origin !== process.env.SKILLLOOP_PUBLIC_ORIGIN) ||
       !URL.canParse(origin) ||
       new URL(origin).host !== req.headers.get("host"))
   )
@@ -142,6 +144,9 @@ async function handle(req: NextRequest, ctx: Context) {
           "content-type": upload
             ? req.headers.get("content-type")!
             : "application/json",
+          "x-client-ip":
+            req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
+            "unknown",
           ...(!login && !register && token
             ? { Authorization: "Bearer " + token }
             : {}),
@@ -264,6 +269,7 @@ async function handle(req: NextRequest, ctx: Context) {
         httpOnly: true,
         sameSite: "lax",
         secure:
+          !!process.env.SKILLLOOP_PUBLIC_ORIGIN ||
           req.nextUrl.protocol === "https:" ||
           req.headers.get("x-forwarded-proto") === "https",
         maxAge: data.expiresIn,

@@ -35,8 +35,9 @@ export default function Access() {
         </h1>
         {forgot && !done && (
           <p className="text-secondary">
-            Enter the email you used to join SkillLoop to request a password
-            reset link.
+            {process.env.NEXT_PUBLIC_TEST_MAIL === "1"
+              ? "Reset emails are currently limited to the test inbox. If you joined with GitHub or Google, use that sign-in option."
+              : "Enter the email you used to join SkillLoop to request a password reset link."}
           </p>
         )}
         {!done && params && (
