@@ -1,5 +1,5 @@
 import { Pin } from "../lib/listings";
-import { token } from "../lib/mapbox";
+import { useMapToken } from "../lib/mapbox";
 import Mapbox from "./Mapbox";
 export default function ListingMap({
   pins,
@@ -8,6 +8,7 @@ export default function ListingMap({
   pins: Pin[];
   open: (id: string) => void;
 }) {
+  const token = useMapToken();
   if (!pins.length) return <p>No approximate locations on this page.</p>;
   return (
     <section className="card p-3 mb-4">

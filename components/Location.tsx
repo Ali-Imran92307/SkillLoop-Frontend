@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { LocateFixed, MapPin } from "lucide-react";
-import { Place, token } from "../lib/mapbox";
+import { Place, useMapToken } from "../lib/mapbox";
 import Mapbox from "./Mapbox";
 import { api } from "../lib/model";
 
@@ -15,6 +15,7 @@ export default function Location({
   member: boolean;
   meetup?: boolean;
 }) {
+  const token = useMapToken();
   const [error, message] = useState(""),
     [places, results] = useState<Place[]>([]),
     [busy, working] = useState(false);

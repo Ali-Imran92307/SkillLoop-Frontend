@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Map as MapInstance } from "mapbox-gl";
-import { token } from "../lib/mapbox";
+import { useMapToken } from "../lib/mapbox";
 import type { Pin, Point } from "../lib/listings";
 
 type Props =
@@ -8,6 +8,7 @@ type Props =
   | { center: Point; pick: (point: Point) => void };
 
 export default function Mapbox(props: Props) {
+  const token = useMapToken();
   const root = useRef<HTMLDivElement>(null);
   const [failed, fail] = useState(false);
   const actions = useRef(props);
@@ -81,7 +82,7 @@ export default function Mapbox(props: Props) {
       disposed = true;
       map?.remove();
     };
-  }, [pins, center, areas]);
+  }, [pins, center, areas, token]);
   return (
     <div className="w-100">
       <div

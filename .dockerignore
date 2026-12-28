@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!next.config.ts
+!app/
+!app/**
+!lib/
+!lib/**
+!components/
+!components/**
+**/.env*
+**/node_modules
+**/*.pem
+**/*.key
+**/*.log

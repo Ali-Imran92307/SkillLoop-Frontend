@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, Data } from "../lib/model";
 import type { Listing } from "../lib/listings";
 import { Skeleton } from "./Extras";
-import { token } from "../lib/mapbox";
+import { useMapToken } from "../lib/mapbox";
 import Mapbox from "./Mapbox";
 import ListingDialog from "./ListingDialog";
 
@@ -35,6 +35,7 @@ export default function SkillMap({
   data: Data;
   changed: () => void;
 }) {
+  const token = useMapToken();
   const [rows, setRows] = useState<Listing[]>();
   const [version, reload] = useState(0);
   const [error, setError] = useState("");
