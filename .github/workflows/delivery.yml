@@ -34,12 +34,17 @@ jobs:
         run: |
           set -euo pipefail
           image=skillloop-frontend:"$GITHUB_SHA"
-          docker run -d --name web -p 127.0.0.1:3100:3100 "$image"
+          docker run -d --name web -p 127.0.0.1:3200:3100 "$image"
           trap 'docker logs web' EXIT
-          curl -fsS --retry 15 --retry-delay 2 --retry-all-errors http://127.0.0.1:3100/ -o /tmp/home
+          origin=http://127.0.0.1:3200
+          curl -fsS --retry 15 --retry-delay 2 --retry-all-errors "$origin/" -o /tmp/home
           grep -q 'SkillLoop' /tmp/home
-          curl -fsS http://127.0.0.1:3100/trades -o /dev/null
-          curl -fsS http://127.0.0.1:3100/account -o /dev/null
+          curl -fsS "$origin/trades" -o /dev/null
+          curl -fsS "$origin/account" -o /dev/null
+          for provider in google github; do
+            redirect=$(curl -fsS -o /dev/null -w '%{redirect_url}' "$origin/api/oauth/$provider/callback")
+            test "$redirect" = "$origin/account?oauth=failed"
+          done
       - name: Package the tested image for Docker Desktop
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |

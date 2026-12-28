@@ -12,6 +12,16 @@ export async function GET(
   // NextURL normalizes loopback IPs to localhost. Keep the browser's
   // exact loopback host for OAuth callbacks and host-only session cookies.
   const origin = new URL(req.nextUrl.origin);
+  // Standalone Next.js sees Docker's bind address and internal port.
+  // Compose publishes this service only on the local IPv4 loopback.
+  if (origin.hostname === "0.0.0.0") {
+    const host = req.headers.get("host") ?? "";
+    const local = /^(127\.0\.0\.1|localhost):([1-9]\d{0,4})$/.exec(host);
+    if (!local || Number(local[2]) > 65535)
+      return new NextResponse(null, { status: 400 });
+    origin.hostname = local[1];
+    origin.port = local[2];
+  }
   if (
     origin.hostname === "localhost" &&
     req.headers.get("host") === "127.0.0.1" + (origin.port ? ":" + origin.port : "")
