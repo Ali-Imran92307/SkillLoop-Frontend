@@ -4,34 +4,38 @@ import { useEffect, useState } from "react";
 import { Sun, Moon, Heart, ShieldCheck } from "lucide-react";
 import { api } from "../lib/model";
 import { Listing } from "../lib/listings";
+import Assistant from "./Assistant";
 export function SecondaryHeader() {
   const path = usePathname();
   if (path === "/") return null;
   return (
-    <header className="border-bottom">
-      <nav className="container navbar secondary-nav" aria-label="Main">
-        <a href="/" className="brand me-auto">
-          <img width={36} height={36} alt="" src="/icon.svg" />
-          SkillLoop
-        </a>
-        <a href="/" className="home-link">
-          Dashboard
-        </a>
-        <a
-          href="/trades"
-          aria-current={path === "/trades" ? "page" : undefined}
-        >
-          Trades
-        </a>
-        <a
-          href="/account"
-          aria-current={path === "/account" ? "page" : undefined}
-        >
-          Account
-        </a>
-        <Theme />
-      </nav>
-    </header>
+    <>
+      <header className="border-bottom">
+        <nav className="container navbar secondary-nav" aria-label="Main">
+          <a href="/" className="brand me-auto">
+            <img width={36} height={36} alt="" src="/icon.svg" />
+            SkillLoop
+          </a>
+          <a href="/" className="home-link">
+            Dashboard
+          </a>
+          <a
+            href="/trades"
+            aria-current={path === "/trades" ? "page" : undefined}
+          >
+            Trades
+          </a>
+          <a
+            href="/account"
+            aria-current={path === "/account" ? "page" : undefined}
+          >
+            Account
+          </a>
+          <Theme />
+        </nav>
+      </header>
+      <Assistant key={path} />
+    </>
   );
 }
 export function Theme() {

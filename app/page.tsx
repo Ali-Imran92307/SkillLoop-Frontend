@@ -35,6 +35,7 @@ import SkillMap from "../components/SkillMap";
 import Listings from "../components/Listings";
 import { useExpiry } from "../components/Auth";
 import { Dialog } from "../components/Dialog";
+import Assistant from "../components/Assistant";
 import { Illustration, Waves } from "../components/Art";
 
 export default function Page() {
@@ -485,6 +486,7 @@ function Workspace({
           </>
         )}
       </main>
+      <Assistant key={demo ? "guest" : me.id} />
       {modal && (
         <Dialog
           partner={modal === "login" ? undefined : label(names, modal.partner)}

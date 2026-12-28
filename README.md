@@ -8,6 +8,14 @@ Use Node.js 22 or newer and npm. Install with `npm ci`, then run `npm run dev --
 
 For real data, run the SkillLoop API and choose Sign in to log in or create an account. The server uses http://127.0.0.1:3000/api by default. To override it, copy .env.example to .env.local and set SKILLLOOP_API_URL including the /api prefix. Restart Next.js. Use HTTPS in production and preserve the browser Host and protocol through the reverse proxy.
 
+## Ask SkillLoop
+
+Open the question bubble at the bottom right. The assistant answers questions about matching, credits, trust, trades and account settings using local rules in `lib/assistant.ts`. It does not use an external language model or read private conversations.
+
+- Try “I want to learn React” to find public offers, or “I can teach Python” to find public requests. Follow up with “What about photography?” to keep the same search direction.
+- A search sends its keyword, listing type and pagination to the existing public listings endpoint. Enter skill names only. Expand a result to read its description and visit the public profile.
+- Help works without the backend. Live searches require the API. The panel keeps up to 30 exchanges in memory. Use **Start over** to clear the conversation. Refreshing the page also clears it.
+
 ## Shared frontend interfaces
 
 - Use the typed api helper in lib/model.ts with relative paths. The Next.js handler in app/api proxies approved endpoints, keeps bearer tokens in an HTTP-only cookie and clears expired sessions. Use POST login with email and password, GET session for the member ID and trust profile, and POST logout with an empty object. The proxy maps POST register and login to the backend auth endpoints. PATCH and DELETE users/me use the authenticated member identity.
