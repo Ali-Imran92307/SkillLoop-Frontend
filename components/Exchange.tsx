@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, Coins, Star } from "lucide-react";
 import { api } from "../lib/model";
+import { TradeGate } from "./TradeGate";
 import { Trade } from "../lib/trades";
 export function Book({ id }: { id: string }) {
   const [wallet, set] = useState<{ balance: number } | null>(),
@@ -14,37 +15,39 @@ export function Book({ id }: { id: string }) {
   }, []);
   if (!wallet) return <a href="/account">Sign in to book a session</a>;
   return (
-    <div className="border-top pt-3">
-      <p>
-        <Coins size={18} /> {wallet.balance} available · Reserve one credit
-        until you complete or cancel this session.
-      </p>
-      {status === "Booked" ? (
-        <a href="/trades">Request sent · View trades</a>
-      ) : (
-        <>
-          <button
-            disabled={busy || wallet.balance < 1}
-            className="btn btn-primary"
-            onClick={async () => {
-              lock(true);
-              try {
-                await api("community/book/" + id, {});
-                show("Booked");
-                set({ balance: wallet.balance - 1 });
-              } catch (e) {
-                show((e as Error).message);
-              } finally {
-                lock(false);
-              }
-            }}
-          >
-            Book for 1 credit
-          </button>
-          <p role="status">{status}</p>
-        </>
-      )}
-    </div>
+    <TradeGate>
+      <div className="border-top pt-3">
+        <p>
+          <Coins size={18} /> {wallet.balance} available · Reserve one credit
+          until you complete or cancel this session.
+        </p>
+        {status === "Booked" ? (
+          <a href="/trades">Request sent · View trades</a>
+        ) : (
+          <>
+            <button
+              disabled={busy || wallet.balance < 1}
+              className="btn btn-primary"
+              onClick={async () => {
+                lock(true);
+                try {
+                  await api("community/book/" + id, {});
+                  show("Booked");
+                  set({ balance: wallet.balance - 1 });
+                } catch (e) {
+                  show((e as Error).message);
+                } finally {
+                  lock(false);
+                }
+              }}
+            >
+              Book for 1 credit
+            </button>
+            <p role="status">{status}</p>
+          </>
+        )}
+      </div>
+    </TradeGate>
   );
 }
 export function Review({ id }: { id: string }) {

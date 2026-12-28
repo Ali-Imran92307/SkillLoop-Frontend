@@ -1,5 +1,6 @@
 import { useDialog } from "./useDialog";
 import { Auth } from "./Auth";
+import { TradeGate } from "./TradeGate";
 import { useState, FormEvent } from "react";
 import { X } from "lucide-react";
 import { api, Match } from "../lib/model";
@@ -102,13 +103,17 @@ export function Dialog({
               {error}
             </div>
           )}
-          <button disabled={busy} className="btn btn-primary">
-            {busy
-              ? "Please wait…"
-              : demo
-                ? "Simulate proposal"
-                : "Send proposal"}
-          </button>
+          {demo ? (
+            <button disabled={busy} className="btn btn-primary">
+              Simulate proposal
+            </button>
+          ) : (
+            <TradeGate>
+              <button disabled={busy} className="btn btn-primary">
+                {busy ? "Please wait…" : "Send proposal"}
+              </button>
+            </TradeGate>
+          )}
         </form>
       )}
     </dialog>

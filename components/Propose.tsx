@@ -1,4 +1,5 @@
 import { useDialog } from "./useDialog";
+import { TradeGate } from "./TradeGate";
 import { useEffect, useState, FormEvent } from "react";
 import { api } from "../lib/model";
 import { Listing } from "../lib/listings";
@@ -83,65 +84,67 @@ export default function Propose({
           <X />
         </button>
       </div>
-      {!options ? (
-        !error && <p role="status">Loading listings…</p>
-      ) : !options.offers.length ? (
-        <p role="status">
-          Publish an offer in Listings before proposing a trade.
-        </p>
-      ) : !options.wants.length ? (
-        <p role="status">No requests from other members yet.</p>
-      ) : (
-        <form className="d-grid gap-3" onSubmit={submit}>
-          <label>
-            Your offer
-            <select
-              name="offerId"
-              className="form-select"
-              required
-              defaultValue=""
-            >
-              <option value="">Choose an offer</option>
-              {options.offers.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.title} · {x.id.slice(0, 6)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Their request
-            <select
-              name="wantId"
-              className="form-select"
-              required
-              defaultValue={
-                options.wants.some((x) => x.id === want) ? want : ""
-              }
-            >
-              <option value="">Choose a request</option>
-              {options.wants.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.title} · {x.id.slice(0, 6)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Message (optional)
-            <textarea
-              rows={3}
-              placeholder="Introduce yourself and suggest a time."
-              name="note"
-              maxLength={1000}
-              className="form-control"
-            />
-          </label>
-          <button className="btn btn-primary" disabled={busy}>
-            {busy ? "Sending…" : "Send proposal"}
-          </button>
-        </form>
-      )}
+      <TradeGate>
+        {!options ? (
+          !error && <p role="status">Loading listings…</p>
+        ) : !options.offers.length ? (
+          <p role="status">
+            Publish an offer in Listings before proposing a trade.
+          </p>
+        ) : !options.wants.length ? (
+          <p role="status">No requests from other members yet.</p>
+        ) : (
+          <form className="d-grid gap-3" onSubmit={submit}>
+            <label>
+              Your offer
+              <select
+                name="offerId"
+                className="form-select"
+                required
+                defaultValue=""
+              >
+                <option value="">Choose an offer</option>
+                {options.offers.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.title} · {x.id.slice(0, 6)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Their request
+              <select
+                name="wantId"
+                className="form-select"
+                required
+                defaultValue={
+                  options.wants.some((x) => x.id === want) ? want : ""
+                }
+              >
+                <option value="">Choose a request</option>
+                {options.wants.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.title} · {x.id.slice(0, 6)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Message (optional)
+              <textarea
+                rows={3}
+                placeholder="Introduce yourself and suggest a time."
+                name="note"
+                maxLength={1000}
+                className="form-control"
+              />
+            </label>
+            <button className="btn btn-primary" disabled={busy}>
+              {busy ? "Sending…" : "Send proposal"}
+            </button>
+          </form>
+        )}
+      </TradeGate>
       {error && (
         <p role="alert" className="text-danger mt-2">
           {error}

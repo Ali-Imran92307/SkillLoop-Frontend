@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { verifyMember } from "./verifyMember";
 test("Interests to a credit lesson, calendar, feedback and awards", async ({
   browser,
 }) => {
@@ -19,6 +20,7 @@ test("Interests to a credit lesson, calendar, feedback and awards", async ({
       data: { ...data, displayName },
     });
     expect(signup.ok()).toBeTruthy();
+    if (displayName === "Learner") await verifyMember(ctx.request, data.email);
     const login = await ctx.request.post("/api/login", { headers, data });
     expect(login.ok()).toBeTruthy();
     return ctx.newPage();

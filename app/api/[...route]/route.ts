@@ -171,6 +171,15 @@ async function handle(req: NextRequest, ctx: Context) {
     }
     if (!upstream.ok) {
       const status = upstream.status;
+      if (
+        status === 403 &&
+        req.method === "POST" &&
+        (route === "trades" || route.startsWith("community/book/"))
+      )
+        return fail(
+          "Verify your email in Account settings before starting a trade.",
+          403,
+        );
       if (community && status !== 401) {
         const msg = (await upstream.json().catch(() => null))?.message;
         return fail(

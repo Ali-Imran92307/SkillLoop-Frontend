@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { verifyMember } from "./verifyMember";
 test("guests search public listings without assuming a member identity", async ({
   page,
 }) => {
@@ -204,6 +205,13 @@ test("local API integration with disposable users", async ({
   await page.getByRole("button", { name: /Partner/ }).click();
   await expect(page.getByText(/No directed trust/)).toBeVisible();
   await page.getByText("Dashboard", { exact: true }).click();
+  await page.getByText("Propose trade").first().click();
+  await expect(
+    page.getByText("Verify your email before starting a trade."),
+  ).toBeVisible();
+  await expect(page.getByText("Send proposal")).toHaveCount(0);
+  await verifyMember(request, email);
+  await page.keyboard.press("Escape");
   await page.getByText("Propose trade").first().click();
   await page.getByText("Send proposal").click();
   await expect(page.getByRole("status")).toContainText("Proposal sent");

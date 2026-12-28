@@ -1,5 +1,6 @@
 import { test, expect, Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { verifyMember } from "./verifyMember";
 const origin = "http://127.0.0.1:3100";
 const headers = { Origin: origin };
 const button = (p: Page, name: string) =>
@@ -58,6 +59,7 @@ test("participant permissions, live chat, offline replay, read status, closure a
       data: { email, password, displayName },
     });
     expect(register.ok()).toBeTruthy();
+    if (displayName === "Sender") await verifyMember(request, email);
     const ctx = await browser.newContext({ baseURL: origin });
     const res = await ctx.request.post("/api/login", {
       headers,
